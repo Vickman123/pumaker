@@ -52,12 +52,12 @@ export const Navbar: React.FC = () => {
 
               <div className="h-6 w-px bg-slate-200" />
 
-              {/* Logo PUMAKER */}
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="font-black text-xl tracking-tight text-slate-900 font-sans">
-                  PUMA<span className="text-puma-gold">KER</span>
-                </span>
-              </div>
+              {/* Logo Oficial PUMAKER */}
+              <img
+                src={`${cleanBaseUrl}images/pumaker-logo-official.png`}
+                alt="PUMAKER"
+                className="h-7 sm:h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              />
 
               {/* Tag PC PUMA · UNAM */}
               <span className="hidden sm:inline-block text-xs font-semibold text-slate-500 tracking-wider">

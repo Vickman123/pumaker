@@ -243,15 +243,16 @@ export const Home: React.FC = () => {
             </svg>
           </div>
 
-          {/* TEXTO DE FONDO "PUMAKER" RESPONSIVE, IMPONENTE Y SIN VACÍOS (z-[2]) */}
+          {/* LOGO OFICIAL PUMAKER DE FONDO (z-[2]) - Fiel a la referencia institucional */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-2 sm:px-6 w-full max-w-[96vw] 2xl:max-w-[1520px] mx-auto overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-4 sm:px-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-[1240px] mx-auto overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-[-0.03em] leading-none text-center select-none whitespace-nowrap text-[18vw] sm:text-[16.5vw] md:text-[15vw] lg:text-[13.5vw] xl:text-[12.8rem] 2xl:text-[15rem]">
-              <span className="text-[#252E3B] tracking-[-0.03em]">PUMA</span>
-              <span className="text-[#E2A024] tracking-[-0.03em] ml-[0.01em]">KER</span>
-            </h1>
+            <img
+              src={getAssetUrl('images/pumaker-logo-official.png')}
+              alt="PUMAKER - Logo Oficial"
+              className="w-full h-auto max-h-[280px] sm:max-h-[340px] lg:max-h-[400px] object-contain drop-shadow-2xs select-none pointer-events-none"
+            />
           </div>
 
           {/* ESCENARIO 3D THREE.JS FULL-ARENA (z-10) */}
