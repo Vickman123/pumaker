@@ -49,10 +49,10 @@ export const Home: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
   const heroRef = useRef<HTMLDivElement>(null);
-  const titleLine1Ref = useRef<HTMLHeadingElement>(null);
-  const titleLine2Ref = useRef<HTMLSpanElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const ctaGroupRef = useRef<HTMLDivElement>(null);
+  const tagHeaderRef = useRef<HTMLDivElement>(null);
+  const bgTextRef = useRef<HTMLDivElement>(null);
+  const btnLeftRef = useRef<HTMLDivElement>(null);
+  const btnRightRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -91,36 +91,41 @@ export const Home: React.FC = () => {
 
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      if (titleLine1Ref.current && titleLine2Ref.current && subtitleRef.current && ctaGroupRef.current) {
+      if (tagHeaderRef.current && bgTextRef.current) {
         tl.fromTo(
-          titleLine1Ref.current,
-          { opacity: 0, y: 30 },
+          tagHeaderRef.current,
+          { opacity: 0, y: -20 },
           { opacity: 1, y: 0, duration: 0.8, delay: 0.1 }
         )
           .fromTo(
-            titleLine2Ref.current,
-            { opacity: 0, y: 30, scale: 0.95 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.8 },
+            bgTextRef.current,
+            { opacity: 0, scale: 0.95 },
+            { opacity: 1, scale: 1, duration: 1.0 },
+            '-=0.6'
+          );
+
+        if (btnLeftRef.current && btnRightRef.current) {
+          tl.fromTo(
+            btnLeftRef.current,
+            { opacity: 0, x: -30 },
+            { opacity: 1, x: 0, duration: 0.8 },
             '-=0.5'
-          )
-          .fromTo(
-            subtitleRef.current,
+          ).fromTo(
+            btnRightRef.current,
+            { opacity: 0, x: 30 },
+            { opacity: 1, x: 0, duration: 0.8 },
+            '-=0.7'
+          );
+        }
+
+        if (hudRef.current) {
+          tl.fromTo(
+            hudRef.current,
             { opacity: 0, y: 20 },
             { opacity: 1, y: 0, duration: 0.7 },
             '-=0.4'
-          )
-          .fromTo(
-            ctaGroupRef.current,
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.6 },
-            '-=0.3'
-          )
-          .fromTo(
-            hudRef.current,
-            { opacity: 0, y: 15 },
-            { opacity: 1, y: 0, duration: 0.6 },
-            '-=0.2'
           );
+        }
       }
 
       const revealTitles = document.querySelectorAll('.lab-reveal-title');
@@ -147,79 +152,101 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-white text-slate-800 selection:bg-puma-gold selection:text-puma-dark min-h-screen">
-      {/* 1. HERO — EXPERIENCIA INTEGRADA DIGITAL CREATIVE LAB (MINIMALISMO BLANCO & DORADO) */}
+      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT MASCOTA + PUMAKER BACKDROP + BOTONES FLANQUEADOS) */}
       <section
         ref={heroRef}
-        className="relative min-h-[88vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FAFBFD] via-[#F4F6F9] to-white border-b border-slate-100 pt-8 pb-8"
+        className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FAFBFD] via-[#F4F6F9] to-white border-b border-slate-100 pt-6 pb-6 select-none"
       >
         {/* Curvas luminosas ambientales sutiles de fondo */}
-        <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[520px] h-[520px] bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/6 w-72 h-72 bg-blue-100/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 right-1/4 -translate-y-1/2 w-[540px] h-[540px] bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/5 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
-          {/* Columna Izquierda: Manifiesto Editorial & Acciones */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Tag / Badge Minimalista */}
-            <div className="flex items-center gap-2.5 text-xs font-mono font-bold tracking-widest text-slate-500 uppercase">
-              <span>DIGITAL CREATIVE LAB</span>
-              <span className="w-8 h-[2px] bg-puma-gold inline-block rounded-full" />
-            </div>
-
-            {/* Título Monumental Minimalista */}
-            <div className="space-y-0.5">
-              <h1
-                ref={titleLine1Ref}
-                className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-slate-900 font-sans"
-              >
-                No solo aprendas <br />
-                a hacerlo.
-              </h1>
-              <span
-                ref={titleLine2Ref}
-                className="block text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-puma-gold font-sans"
-              >
-                Hazlo.
-              </span>
-            </div>
-
-            {/* Subtítulo de Laboratorio */}
-            <p
-              ref={subtitleRef}
-              className="text-sm sm:text-base text-slate-600 max-w-md font-normal leading-relaxed"
-            >
-              Laboratorio de innovación abierta de la UNAM para explorar, crear y construir con tecnología.
-            </p>
-
-            {/* CTAs de Alto Impacto (Pills minimalistas) */}
-            <div ref={ctaGroupRef} className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link
-                to="/explorar"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-900 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-95"
-              >
-                <span className="text-sm">🚀</span>
-                <span>Explorar Laboratorio</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                to="/proyectos"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/90 hover:bg-white text-slate-800 border border-slate-200/90 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:shadow-md hover:border-slate-300 hover:scale-[1.02] active:scale-95"
-              >
-                <span className="text-sm">📦</span>
-                <span>Iniciar Proyecto</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Columna Derecha: Escenario 3D Three.js integrado sin cajas ni bordes */}
-          <div className="lg:col-span-7 relative w-full h-[460px] sm:h-[520px] lg:h-[600px] flex items-center justify-center pointer-events-auto">
-            <MakerLabHeroCanvas />
+        {/* 1.A TEXTO SUPERIOR CENTRADO: DIGITAL CREATIVE LAB · UNAM */}
+        <div
+          ref={tagHeaderRef}
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 z-20 flex items-center justify-center"
+        >
+          <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.22em] text-slate-800 uppercase">
+            <span className="w-8 sm:w-16 h-[2.5px] bg-gradient-to-r from-transparent via-puma-gold to-puma-gold inline-block rounded-full shadow-xs" />
+            <span className="text-slate-900 tracking-[0.25em] drop-shadow-2xs">DIGITAL CREATIVE LAB · UNAM</span>
+            <span className="w-8 sm:w-16 h-[2.5px] bg-gradient-to-l from-transparent via-puma-gold to-puma-gold inline-block rounded-full shadow-xs" />
           </div>
         </div>
 
-        {/* 5. MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
+        {/* 1.B ESCENARIO CENTRAL CON PALABRA GIGANTE "PUMAKER", ROBOT Y BOTONES */}
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px] overflow-hidden">
+
+          {/* TEXTO GIGANTE DE FONDO "PUMAKER" */}
+          <div
+            ref={bgTextRef}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden"
+          >
+            <h1 className="font-sans font-black tracking-tighter leading-none text-slate-300/40 text-[20vw] sm:text-[18vw] lg:text-[15.5vw] whitespace-nowrap drop-shadow-sm select-none">
+              PUMAKER
+            </h1>
+          </div>
+
+          {/* BOTÓN IZQUIERDO (DESKTOP): EXPLORAR LABORATORIO */}
+          <div
+            ref={btnLeftRef}
+            className="hidden lg:flex absolute left-4 xl:left-12 top-[62%] -translate-y-1/2 z-20"
+          >
+            <Link
+              to="/explorar"
+              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-300/40 hover:shadow-gold-glow hover:scale-[1.03] active:scale-95 whitespace-nowrap border border-amber-300/60"
+            >
+              <span className="text-base group-hover:scale-115 transition-transform duration-200">🚀</span>
+              <span className="tracking-wide">EXPLORAR LABORATORIO</span>
+              <ArrowRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          {/* ESCENARIO 3D CENTRAL CON EL ROBOT PROCEDURAL */}
+          <div className="relative z-10 w-full max-w-3xl h-[440px] sm:h-[520px] lg:h-[600px] flex items-center justify-center pointer-events-auto">
+            <MakerLabHeroCanvas />
+          </div>
+
+          {/* BOTÓN DERECHO (DESKTOP): INICIAR PROYECTO */}
+          <div
+            ref={btnRightRef}
+            className="hidden lg:flex absolute right-4 xl:left-auto xl:right-12 top-[62%] -translate-y-1/2 z-20"
+          >
+            <Link
+              to="/proyectos"
+              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/70 hover:shadow-xl hover:border-puma-gold/80 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
+            >
+              <Layers className="w-4 h-4 text-puma-gold group-hover:scale-115 transition-transform duration-200" />
+              <span className="tracking-wide">INICIAR PROYECTO</span>
+              <ArrowRight className="w-4 h-4 text-slate-900 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+        </div>
+
+        {/* 1.C BOTONES MÓVILES Y TABLETA (Colocados debajo del robot sin desbordar horizontalmente) */}
+        <div className="flex lg:hidden flex-wrap items-center justify-center gap-3.5 w-full px-4 pt-1 pb-4 z-20">
+          <Link
+            to="/explorar"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-amber-300/40 active:scale-95"
+          >
+            <span>🚀</span>
+            <span>EXPLORAR LABORATORIO</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            to="/proyectos"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-slate-900 border border-slate-200/90 font-black text-xs uppercase tracking-wider shadow-sm active:scale-95"
+          >
+            <Layers className="w-3.5 h-3.5 text-puma-gold" />
+            <span>INICIAR PROYECTO</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {/* 1.D MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
         <div
           ref={hudRef}
-          className="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 z-20"
+          className="w-full max-w-4xl mx-auto px-4 pt-2 pb-2 z-20"
         >
           <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
             {/* 46 Recursos */}
