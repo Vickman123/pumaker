@@ -137,12 +137,43 @@ export interface ProjectFile {
   url: string;
 }
 
+export interface ProjectMaterialItem {
+  name: string;
+  quantity: string;
+  specs?: string;
+  alternative?: string;
+}
+
+export interface ProjectVideoItem {
+  youtubeId: string;
+  title: string;
+  channelTitle: string;
+  url: string;
+  thumbnailUrl: string;
+  note?: string;
+}
+
+export interface ProjectDetailedStep {
+  step: number;
+  title: string;
+  detail: string;
+  tip?: string;
+}
+
+export interface ProjectSource {
+  text: string;
+  url: string;
+}
+
 export interface Project {
   id: string;
+  num?: string;
   slug: string;
   title: string;
   summary: string;
   content: string;
+  description?: string;
+  extendedDescription?: string;
   categoryId: string;
   category: {
     id: string;
@@ -152,21 +183,37 @@ export interface Project {
     icon: string;
   };
   level: string;
+  difficulty?: string;
   estimatedTime: string;
+  duration?: string;
   materials: string;
+  materialsList?: ProjectMaterialItem[];
   tools: string;
-  software: string;
+  software?: string;
   stepsJson: string;
+  steps?: ProjectDetailedStep[];
   filesJson?: string;
   videoUrl?: string;
+  videos?: ProjectVideoItem[];
   imageUrl: string;
+  imageAlt?: string;
   gallery?: string[];
   expectedResult: string;
+  result?: string;
   license: string;
   tips?: string;
   featured: boolean;
-  addedAt: string;
+  addedAt?: string;
   pedagogy?: ProjectPedagogy;
+  whatWillLearn?: string[];
+  realWorldApplication?: string;
+  beginnerTips?: string;
+  variantsAndCustomization?: string;
+  advancedChallenges?: string;
+  warnings?: string[];
+  testingChecklist?: string[];
+  source?: ProjectSource;
+  tags?: string[];
 }
 
 export interface Video {

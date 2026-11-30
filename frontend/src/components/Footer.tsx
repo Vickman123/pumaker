@@ -47,7 +47,7 @@ export const Footer: React.FC = () => {
             </h3>
             <ul className="space-y-2 text-xs">
               <li><Link to="/explorar" className="hover:text-puma-gold transition-colors">Buscador y Catálogo</Link></li>
-              <li><Link to="/proyectos" className="hover:text-puma-gold transition-colors">30 Proyectos Paso a Paso</Link></li>
+              <li><Link to="/proyectos" className="hover:text-puma-gold transition-colors">Proyectos Maker Paso a Paso</Link></li>
               <li><Link to="/videoteca" className="hover:text-puma-gold transition-colors">Videoteca Maker</Link></li>
               <li><Link to="/cursos" className="hover:text-puma-gold transition-colors">Cursos Abiertos</Link></li>
               <li><Link to="/simuladores" className="hover:text-puma-gold transition-colors">Calculadoras y Simuladores</Link></li>

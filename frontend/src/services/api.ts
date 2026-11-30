@@ -149,22 +149,35 @@ export const api = {
       filtered = filtered.filter((p: any) =>
         p.title.toLowerCase().includes(qLower) ||
         p.summary.toLowerCase().includes(qLower) ||
-        p.materials.toLowerCase().includes(qLower) ||
-        p.software.toLowerCase().includes(qLower)
+        (typeof p.materials === 'string' && p.materials.toLowerCase().includes(qLower)) ||
+        (typeof p.software === 'string' && p.software.toLowerCase().includes(qLower)) ||
+        (Array.isArray(p.tools) && p.tools.some((t: string) => t.toLowerCase().includes(qLower))) ||
+        (typeof p.tools === 'string' && p.tools.toLowerCase().includes(qLower)) ||
+        (Array.isArray(p.tags) && p.tags.some((t: string) => t.toLowerCase().includes(qLower))) ||
+        (Array.isArray(p.materialsList) && p.materialsList.some((m: any) => m.name.toLowerCase().includes(qLower))) ||
+        (Array.isArray(p.whatWillLearn) && p.whatWillLearn.some((w: string) => w.toLowerCase().includes(qLower)))
       );
     }
     if (params.category && params.category !== 'todos') {
-      filtered = filtered.filter((p: any) => p.category?.slug === params.category);
+      filtered = filtered.filter((p: any) =>
+        p.category?.slug === params.category ||
+        p.categoryId === params.category ||
+        p.category?.id === params.category
+      );
     }
     if (params.level && params.level !== 'todos') {
-      filtered = filtered.filter((p: any) => p.level === params.level);
+      const lvlLower = params.level.toLowerCase();
+      filtered = filtered.filter((p: any) =>
+        p.level?.toLowerCase() === lvlLower ||
+        p.difficulty?.toLowerCase() === lvlLower
+      );
     }
     if (params.featured === 'true') {
       filtered = filtered.filter((p: any) => p.featured);
     }
 
     const page = parseInt(params.page || '1', 10);
-    const limit = parseInt(params.limit || '12', 10);
+    const limit = parseInt(params.limit || '30', 10);
     const total = filtered.length;
     const paginated = filtered.slice((page - 1) * limit, page * limit);
 
@@ -187,12 +200,12 @@ export const api = {
     const normalizedParam = decodeURIComponent(slug).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const project = fallbackProjects.find((p: any) => {
       const pNorm = (p.slug || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      return p.slug === slug || pNorm === normalizedParam;
+      return p.slug === slug || pNorm === normalizedParam || p.id === slug || p.num === slug;
     });
     if (!project) return { success: false, message: 'Proyecto no encontrado' };
 
     const related = fallbackProjects
-      .filter((p: any) => p.categoryId === project.categoryId && p.id !== project.id)
+      .filter((p: any) => (p.categoryId === project.categoryId || p.category?.slug === project.category?.slug) && p.id !== project.id)
       .slice(0, 3);
 
     return { success: true, data: project, related };

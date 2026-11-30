@@ -234,12 +234,12 @@ export const Home: React.FC = () => {
 
             <div className="h-6 w-px bg-slate-200" />
 
-            {/* 30 Proyectos */}
+            {/* 15 Proyectos */}
             <div className="flex items-center gap-3">
               <Layers className="w-5 h-5 text-puma-gold" />
               <div className="text-left">
                 <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
-                  {stats?.totalProjects || 30}
+                  {stats?.totalProjects || 15}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Proyectos</span>
               </div>
@@ -513,7 +513,7 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. GALERÍA DE PROYECTOS (30 PROYECTOS ENRIQUECIDOS) */}
+      {/* 4. GALERÍA DE PROYECTOS (15 PROYECTOS MAKER) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 bg-white">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
           <div>
@@ -529,7 +529,7 @@ export const Home: React.FC = () => {
             to="/proyectos"
             className="text-xs font-mono font-bold text-puma-navy hover:text-amber-600 hover:underline flex items-center gap-1"
           >
-            Ver catálogo completo (30 Proyectos) →
+            Ver catálogo completo (15 Proyectos) →
           </Link>
         </div>
 
