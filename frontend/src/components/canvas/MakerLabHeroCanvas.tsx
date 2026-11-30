@@ -221,6 +221,15 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let isVisible = true;
     let animationFrameId: number;
 
+    // Detección precisa de dispositivo móvil
+    const checkIsMobile = () => {
+      const isSmallScreen = window.innerWidth < 768;
+      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      return isSmallScreen || (isTouch && isMobileUA);
+    };
+    let isMobile = checkIsMobile();
+
     // Preferencias de accesibilidad (prefers-reduced-motion)
     let prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motionMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -229,30 +238,49 @@ export const MakerLabHeroCanvas: React.FC = () => {
     };
     motionMediaQuery.addEventListener('change', handleMotionChange);
 
-    // 1. Escena, Cámara y Renderizador
+    // 1. Escena, Cámara y Renderizador Optimizado (Liviano para móviles, alta calidad en escritorio)
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0xf6f7fa, 12, 32);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 750;
 
-    // Cámara más cercana para darle mayor escala y presencia al robot en el hero
+    // Cámara ajustada
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
     camera.position.set(0, 0.22, 5.0);
     camera.lookAt(0, 0.08, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance'
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        alpha: true,
+        powerPreference: isMobile ? 'low-power' : 'high-performance',
+        precision: isMobile ? 'mediump' : 'highp',
+      });
+    } catch {
+      setHasWebGL(false);
+      return;
+    }
+
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio, 1.25) : Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12; // Iluminación suave de estudio, sin sobreexposición
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = !isMobile;
+    if (!isMobile) {
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+
+    container.style.touchAction = 'pan-y';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(animationFrameId);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
     // 2. Iluminación Premium de Estudio (Luz suave, sin resplandores excesivos ni halos)
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.45);
@@ -503,8 +531,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let isLoved = false;
     let loveTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // Escucha del puntero global en window para que el robot responda en todo el ancho de la pantalla
+    // Escucha del puntero global en window (desactivado en móviles para que no se mueva)
     const handleGlobalPointerMove = (e: MouseEvent | PointerEvent) => {
+      if (isMobile) return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1; // -1 a +1
       const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 a +1
       targetPointerX = Math.max(-1, Math.min(1, nx));
@@ -516,7 +545,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       targetPointerY = 0;
     };
 
-    // Reacción de ojos de corazón al hacer clic sobre el robot
+    // Reacción de ojos de corazón y saludo interactivo al hacer clic o touch sobre el robot
     const handlePointerDown = () => {
       isLoved = true;
       setShowHeartHint(true);
@@ -524,7 +553,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       loveTimer = setTimeout(() => {
         isLoved = false;
         setShowHeartHint(false);
-      }, 2200);
+      }, 3000);
     };
 
     // Escucha de scroll para movimiento guiado entre secciones
@@ -540,6 +569,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     window.addEventListener('pointerleave', handlePointerLeave);
     window.addEventListener('scroll', handleScroll, { passive: true });
     container.addEventListener('pointerdown', handlePointerDown);
+    container.addEventListener('touchstart', handlePointerDown, { passive: true });
 
     // 7. Observer de visibilidad y resize
     const observer = new IntersectionObserver(
@@ -552,6 +582,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     const handleResize = () => {
       if (!container) return;
+      isMobile = checkIsMobile();
       const w = container.clientWidth;
       const h = container.clientHeight;
       camera.aspect = w / h;
@@ -573,31 +604,40 @@ export const MakerLabHeroCanvas: React.FC = () => {
       const delta = Math.min(clock.getDelta(), 0.08);
       const time = clock.getElapsedTime();
 
-      // Suavizado del puntero fluido y reactivo con inercia física (Lerp natural)
-      currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 5.5 * delta);
-      currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 5.5 * delta);
+      // --- EN MÓVILES: ROBOT ESTÁTICO MIRANDO AL FRENTE CON SUS ANIMACIONES BASE ---
+      if (isMobile) {
+        currentPointerX = 0;
+        currentPointerY = 0;
+        targetPointerX = 0;
+        targetPointerY = 0;
+      } else {
+        // En escritorio/laptop: interactividad completa, fluida e intacta
+        currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 5.5 * delta);
+        currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 5.5 * delta);
+      }
       currentScrollFraction = THREE.MathUtils.lerp(currentScrollFraction, targetScrollFraction, 3.5 * delta);
 
-      // --- A. DESPLAZAMIENTO LATERAL CONTROLADO ---
-      const maxLateralMove = Math.min(0.42, (width / 2600));
+      // --- A. DESPLAZAMIENTO LATERAL ---
+      // En móvil: 0 (no se mueve ni camina lateralmente)
+      // En desktop: rango controlado de +/- 0.42 unidades
+      const maxLateralMove = isMobile ? 0 : Math.min(0.42, (width / 2600));
       const targetPosX = currentPointerX * maxLateralMove;
 
-      // Desplazamiento sutil por scroll: transición limpia y elegante
-      const scrollOffsetX = currentScrollFraction * 0.45;
-      const scrollOffsetY = -currentScrollFraction * 0.35;
+      const scrollOffsetX = isMobile ? 0 : currentScrollFraction * 0.45;
+      const scrollOffsetY = isMobile ? -currentScrollFraction * 0.20 : -currentScrollFraction * 0.35;
 
-      robotRoot.position.x = THREE.MathUtils.lerp(
+      robotRoot.position.x = isMobile ? 0 : THREE.MathUtils.lerp(
         robotRoot.position.x,
         targetPosX + scrollOffsetX,
         2.8 * delta
       );
 
-      // --- B. FLOTACIÓN LIBRE CONTINUA ---
+      // --- B. FLOTACIÓN LIBRE CONTINUA (ANIMACIÓN BASE ACTIVA EN MÓVIL Y DESKTOP) ---
       let floatY = 0;
       let idleSwayZ = 0;
       if (!prefersReducedMotion) {
-        floatY = Math.sin(time * 1.8) * 0.04; // Flotación armónica de 4cm
-        idleSwayZ = Math.sin(time * 1.4) * 0.015; // Leve balanceo en Z
+        floatY = Math.sin(time * 1.8) * 0.04; // Flotación armónica suave de 4cm
+        idleSwayZ = isMobile ? 0 : Math.sin(time * 1.4) * 0.015;
       }
 
       const baseElevation = 0.15;
@@ -611,35 +651,48 @@ export const MakerLabHeroCanvas: React.FC = () => {
       shadowMat.opacity = Math.max(0.12, 0.28 - (robotRoot.position.y - baseElevation) * 0.25);
 
       // --- D. CINEMÁTICA Y BANQUEO DEL CUERPO ---
-      const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
-      const bodyTargetRotY = relativeX * 0.32;
-      const bodyTargetRotX = currentPointerY * 0.14; // Corregido: inclinación natural hacia arriba / abajo
-      const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ;
+      if (isMobile) {
+        bodyGroup.rotation.set(0, 0, 0); // Estático mirando al frente
+      } else {
+        const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
+        const bodyTargetRotY = relativeX * 0.32;
+        const bodyTargetRotX = currentPointerY * 0.14;
+        const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ;
 
-      bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 4.5 * delta);
-      bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 4.5 * delta);
-      bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 4.5 * delta);
+        bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 4.5 * delta);
+        bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 4.5 * delta);
+        bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 4.5 * delta);
+      }
 
-      // --- E. ORIENTACIÓN DE LA CABEZA Y SEGUIMIENTO ACTIVO DE MIRADA AL CURSOR ---
-      // La cabeza gira hacia el cursor: izquierda/derecha y arriba/abajo (eje corregido)
-      const headTargetRotY = relativeX * 0.72;
-      const headTargetRotX = currentPointerY * 0.38; // Corregido: sube mirada al subir cursor, baja al bajar
-      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 8.0 * delta);
-      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 8.0 * delta);
+      // --- E. ORIENTACIÓN DE LA CABEZA Y MIRADA AL CURSOR ---
+      if (isMobile) {
+        headGroup.rotation.set(0, 0, 0); // Estático mirando al frente
+        eyeLeft.eyeRoot.position.set(-0.07, -0.015, 0.282);
+        eyeRight.eyeRoot.position.set(0.07, -0.015, 0.282);
+      } else {
+        const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
+        const headTargetRotY = relativeX * 0.72;
+        const headTargetRotX = currentPointerY * 0.38;
+        headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 8.0 * delta);
+        headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 8.0 * delta);
 
-      // --- E.2 DESPLAZAMIENTO DINÁMICO DE LOS OJOS (GAZE TRACKING) ---
-      // Los ojos cian se desplazan sobre la curvatura de la visera esférica mirando activamente al cursor
-      const eyeGazeX = relativeX * 0.024;
-      const eyeGazeY = -currentPointerY * 0.022; // Sube al subir cursor (currentPointerY < 0), baja al bajar
-      eyeLeft.eyeRoot.position.x = -0.07 + eyeGazeX;
-      eyeRight.eyeRoot.position.x = 0.07 + eyeGazeX;
-      eyeLeft.eyeRoot.position.y = -0.015 + eyeGazeY;
-      eyeRight.eyeRoot.position.y = -0.015 + eyeGazeY;
+        const eyeGazeX = relativeX * 0.024;
+        const eyeGazeY = -currentPointerY * 0.022;
+        eyeLeft.eyeRoot.position.x = -0.07 + eyeGazeX;
+        eyeRight.eyeRoot.position.x = 0.07 + eyeGazeX;
+        eyeLeft.eyeRoot.position.y = -0.015 + eyeGazeY;
+        eyeRight.eyeRoot.position.y = -0.015 + eyeGazeY;
+      }
 
       // --- F. MOVIMIENTO SUAVE DE CÁMARA POR SCROLL ---
-      camera.position.y = 0.22 - currentScrollFraction * 0.25;
-      camera.position.z = 5.0 + currentScrollFraction * 0.35;
-      camera.lookAt(robotRoot.position.x * 0.15, 0.08 + scrollOffsetY * 0.2, 0);
+      if (isMobile) {
+        camera.position.set(0, 0.22, 5.0);
+        camera.lookAt(0, 0.08, 0);
+      } else {
+        camera.position.y = 0.22 - currentScrollFraction * 0.25;
+        camera.position.z = 5.0 + currentScrollFraction * 0.35;
+        camera.lookAt(robotRoot.position.x * 0.15, 0.08 + scrollOffsetY * 0.2, 0);
+      }
 
       // --- G. SISTEMA DE OJOS: PARPADEO Y REACCIÓN DE CORAZÓN ---
       const cycle = time % blinkCycle;
@@ -684,6 +737,8 @@ export const MakerLabHeroCanvas: React.FC = () => {
       window.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('scroll', handleScroll);
       container.removeEventListener('pointerdown', handlePointerDown);
+      container.removeEventListener('touchstart', handlePointerDown);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       observer.disconnect();
 
       if (loveTimer) clearTimeout(loveTimer);
@@ -715,13 +770,14 @@ export const MakerLabHeroCanvas: React.FC = () => {
   return (
     <div
       ref={mountRef}
-      className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
-      title="Haz clic en el robot PUMAKER para interactuar"
+      className="relative w-full h-full cursor-pointer select-none touch-pan-y"
+      title="Toca al robot PUMAKER para interactuar"
     >
       {showHeartHint && (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 py-1.5 rounded-full border border-pink-200 shadow-md text-[11px] font-bold text-pink-600 flex items-center gap-1.5 animate-bounce pointer-events-none z-20">
-          <span>❤️</span>
-          <span>¡Robot PUMAKER te saluda!</span>
+        <div className="absolute top-2 sm:top-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-5 py-2.5 rounded-full border border-amber-300 shadow-xl text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2 animate-bounce pointer-events-none z-30 whitespace-nowrap">
+          <span className="text-base sm:text-lg">🤖</span>
+          <span>¡El Robot PUMAKER te saluda!</span>
+          <span className="text-base sm:text-lg">👋❤️</span>
         </div>
       )}
     </div>
