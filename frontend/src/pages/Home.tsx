@@ -193,7 +193,7 @@ export const Home: React.FC = () => {
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[1] overflow-hidden">
             <svg
               viewBox="0 0 1600 700"
-              className="w-full max-w-[96vw] 2xl:max-w-[1550px] h-auto opacity-80 sm:opacity-95 translate-y-[-5%] transition-opacity duration-700"
+              className="w-full max-w-[96vw] 2xl:max-w-[1550px] h-auto opacity-80 sm:opacity-95 translate-y-[-10%] sm:translate-y-[-5%] transition-opacity duration-700"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -246,7 +246,7 @@ export const Home: React.FC = () => {
           {/* LOGO OFICIAL PUMAKER DE FONDO (z-[2]) - Fiel a la referencia institucional */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-4 sm:px-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-[1240px] mx-auto overflow-hidden -translate-y-5 sm:-translate-y-7 lg:-translate-y-9"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-4 sm:px-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-[1240px] mx-auto overflow-hidden -translate-y-16 sm:-translate-y-7 lg:-translate-y-9"
           >
             <img
               src={getAssetUrl('images/pumaker-logo-official.png')}

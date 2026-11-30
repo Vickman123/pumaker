@@ -640,13 +640,14 @@ export const MakerLabHeroCanvas: React.FC = () => {
         idleSwayZ = isMobile ? 0 : Math.sin(time * 1.4) * 0.015;
       }
 
-      const baseElevation = 0.15;
+      const baseElevation = isMobile ? -0.25 : 0.15;
       robotRoot.position.y = baseElevation + floatY + scrollOffsetY;
 
       // --- C. SOMBRA DE CONTACTO DINÁMICA BAJO EL ROBOT ---
       floatingShadowMesh.position.x = robotRoot.position.x;
       floatingShadowMesh.position.z = robotRoot.position.z;
-      const shadowScale = 1.0 + (robotRoot.position.y - baseElevation) * 0.35;
+      floatingShadowMesh.position.y = (isMobile ? -1.62 : floorY) + 0.01;
+      const shadowScale = (isMobile ? 0.9 : 1.0) + (robotRoot.position.y - baseElevation) * 0.35;
       floatingShadowMesh.scale.set(shadowScale, shadowScale, shadowScale);
       shadowMat.opacity = Math.max(0.12, 0.28 - (robotRoot.position.y - baseElevation) * 0.25);
 
