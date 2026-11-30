@@ -152,19 +152,19 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-white text-slate-800 selection:bg-puma-gold selection:text-puma-dark min-h-screen">
-      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT MASCOTA + PUMAKER BACKDROP + BOTONES FLANQUEADOS) */}
+      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT FLOTANTE INTERACTIVO + BACKDROP + BOTONES FLANQUEADOS) */}
       <section
         ref={heroRef}
         className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FAFBFD] via-[#F4F6F9] to-white border-b border-slate-100 pt-6 pb-6 select-none"
       >
-        {/* Curvas luminosas ambientales sutiles de fondo */}
-        <div className="absolute top-1/4 right-1/4 -translate-y-1/2 w-[540px] h-[540px] bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/5 w-80 h-80 bg-blue-100/20 rounded-full blur-3xl pointer-events-none" />
+        {/* Curvas luminosas ambientales sutiles de fondo (reducidas, suaves) */}
+        <div className="absolute top-1/4 right-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-amber-200/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/5 w-72 h-72 bg-blue-100/15 rounded-full blur-3xl pointer-events-none" />
 
         {/* 1.A TEXTO SUPERIOR CENTRADO: DIGITAL CREATIVE LAB · UNAM */}
         <div
           ref={tagHeaderRef}
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 z-20 flex items-center justify-center"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 z-20 flex items-center justify-center pointer-events-none"
         >
           <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.22em] text-slate-800 uppercase">
             <span className="w-8 sm:w-16 h-[2.5px] bg-gradient-to-r from-transparent via-puma-gold to-puma-gold inline-block rounded-full shadow-xs" />
@@ -174,26 +174,31 @@ export const Home: React.FC = () => {
         </div>
 
         {/* 1.B ESCENARIO CENTRAL CON PALABRA GIGANTE "PUMAKER", ROBOT Y BOTONES */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px] overflow-hidden">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px]">
 
-          {/* TEXTO GIGANTE DE FONDO "PUMAKER" */}
+          {/* TEXTO GIGANTE DE FONDO "PUMAKER" (z-0) */}
           <div
             ref={bgTextRef}
             className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-tighter leading-none text-slate-300/40 text-[20vw] sm:text-[18vw] lg:text-[15.5vw] whitespace-nowrap drop-shadow-sm select-none">
+            <h1 className="font-sans font-black tracking-tighter leading-none text-slate-300/35 text-[22vw] sm:text-[19vw] lg:text-[16vw] whitespace-nowrap drop-shadow-xs select-none">
               PUMAKER
             </h1>
           </div>
 
-          {/* BOTÓN IZQUIERDO (DESKTOP): EXPLORAR LABORATORIO */}
+          {/* ESCENARIO 3D THREE.JS FULL-ARENA (z-10) */}
+          <div className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-auto z-10">
+            <MakerLabHeroCanvas />
+          </div>
+
+          {/* BOTÓN IZQUIERDO (DESKTOP): EXPLORAR LABORATORIO (z-20) */}
           <div
             ref={btnLeftRef}
-            className="hidden lg:flex absolute left-4 xl:left-12 top-[62%] -translate-y-1/2 z-20"
+            className="hidden lg:flex absolute left-4 xl:left-12 top-[60%] -translate-y-1/2 z-20 pointer-events-auto"
           >
             <Link
               to="/explorar"
-              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-300/40 hover:shadow-gold-glow hover:scale-[1.03] active:scale-95 whitespace-nowrap border border-amber-300/60"
+              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-950 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-300/30 hover:shadow-gold-glow hover:scale-[1.03] active:scale-95 whitespace-nowrap border border-amber-300/50"
             >
               <span className="text-base group-hover:scale-115 transition-transform duration-200">🚀</span>
               <span className="tracking-wide">EXPLORAR LABORATORIO</span>
@@ -201,19 +206,14 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          {/* ESCENARIO 3D CENTRAL CON EL ROBOT PROCEDURAL */}
-          <div className="relative z-10 w-full max-w-3xl h-[440px] sm:h-[520px] lg:h-[600px] flex items-center justify-center pointer-events-auto">
-            <MakerLabHeroCanvas />
-          </div>
-
-          {/* BOTÓN DERECHO (DESKTOP): INICIAR PROYECTO */}
+          {/* BOTÓN DERECHO (DESKTOP): INICIAR PROYECTO (z-20) */}
           <div
             ref={btnRightRef}
-            className="hidden lg:flex absolute right-4 xl:left-auto xl:right-12 top-[62%] -translate-y-1/2 z-20"
+            className="hidden lg:flex absolute right-4 xl:right-12 top-[60%] -translate-y-1/2 z-20 pointer-events-auto"
           >
             <Link
               to="/proyectos"
-              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/70 hover:shadow-xl hover:border-puma-gold/80 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
+              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/50 hover:shadow-xl hover:border-puma-gold/80 hover:scale-[1.03] active:scale-95 whitespace-nowrap"
             >
               <Layers className="w-4 h-4 text-puma-gold group-hover:scale-115 transition-transform duration-200" />
               <span className="tracking-wide">INICIAR PROYECTO</span>
@@ -223,11 +223,11 @@ export const Home: React.FC = () => {
 
         </div>
 
-        {/* 1.C BOTONES MÓVILES Y TABLETA (Colocados debajo del robot sin desbordar horizontalmente) */}
-        <div className="flex lg:hidden flex-wrap items-center justify-center gap-3.5 w-full px-4 pt-1 pb-4 z-20">
+        {/* 1.C BOTONES MÓVILES Y TABLETA */}
+        <div className="flex lg:hidden flex-wrap items-center justify-center gap-3.5 w-full px-4 pt-1 pb-4 z-20 pointer-events-auto">
           <Link
             to="/explorar"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-amber-300/40 active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md shadow-amber-300/30 active:scale-95"
           >
             <span>🚀</span>
             <span>EXPLORAR LABORATORIO</span>
@@ -246,7 +246,7 @@ export const Home: React.FC = () => {
         {/* 1.D MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
         <div
           ref={hudRef}
-          className="w-full max-w-4xl mx-auto px-4 pt-2 pb-2 z-20"
+          className="w-full max-w-4xl mx-auto px-4 pt-2 pb-2 z-20 pointer-events-auto"
         >
           <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
             {/* 46 Recursos */}

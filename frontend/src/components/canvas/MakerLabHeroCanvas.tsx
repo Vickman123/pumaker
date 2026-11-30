@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-// Curva matemática del corazón para los ojos de reacción
+// Curva matemática del corazón para la reacción interactiva de los ojos
 class HeartCurve extends THREE.Curve<THREE.Vector3> {
   constructor() {
     super();
@@ -21,7 +21,7 @@ class HeartCurve extends THREE.Curve<THREE.Vector3> {
 
 const sharedHeartCurve = new HeartCurve();
 
-// Generador de caminos Bezier para los ojos digitales normales
+// Caminos Bezier para los ojos digitales normales
 function createEyePaths() {
   const w = 0.025;
   const h = 0.035;
@@ -69,7 +69,7 @@ function createEyePaths() {
   return { topPath, bottomPath };
 }
 
-// Genera texturas PBR procedimentales de alta fidelidad con el emblema Puma UNAM en el pecho
+// Textura PBR procedimental con el emblema Puma UNAM en el pecho
 function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const size = 512;
   const canvasC = document.createElement('canvas');
@@ -80,18 +80,18 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
   const ctxB = canvasB.getContext('2d');
 
   if (ctxC && ctxB) {
-    // Fondo blanco cerámico / satinado microporoso
-    ctxC.fillStyle = '#f3f4f6';
+    // Fondo blanco cerámico satinado
+    ctxC.fillStyle = '#f8fafc';
     ctxC.fillRect(0, 0, size, size);
     ctxB.fillStyle = '#808080';
     ctxB.fillRect(0, 0, size, size);
 
-    // Microporos estocásticos estilo arcilla/plástico técnico
-    for (let i = 0; i < 9000; i++) {
+    // Microporos técnicos
+    for (let i = 0; i < 7000; i++) {
       const rx = Math.random() * size;
       const ry = Math.random() * size;
-      const rad = 0.5 + Math.random() * 1.4;
-      const isDark = Math.random() > 0.18;
+      const rad = 0.5 + Math.random() * 1.3;
+      const isDark = Math.random() > 0.2;
 
       ctxC.beginPath();
       ctxC.arc(rx, ry, rad, 0, Math.PI * 2);
@@ -100,30 +100,25 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
 
       ctxB.beginPath();
       ctxB.arc(rx, ry, rad, 0, Math.PI * 2);
-      ctxB.fillStyle = isDark ? '#707070' : '#909090';
+      ctxB.fillStyle = isDark ? '#757575' : '#8a8a8a';
       ctxB.fill();
     }
 
-    // Dibujo del emblema Puma UNAM en el pecho (frente del torso, coordenadas UV centrales)
+    // Dibujo del emblema Puma UNAM en el pecho
     const drawPumaLogo = (ctx: CanvasRenderingContext2D, isBump: boolean) => {
       ctx.save();
       ctx.translate(size * 0.5, size * 0.58);
-      const scale = 0.55;
+      const scale = 0.52;
       ctx.scale(scale, scale);
 
-      // Silueta exterior del puma UNAM
       ctx.beginPath();
-      // Mentón y base
       ctx.moveTo(0, 48);
       ctx.lineTo(-24, 40);
       ctx.lineTo(-42, 10);
       ctx.lineTo(-48, -14);
-      // Oreja izquierda
       ctx.lineTo(-34, -48);
       ctx.lineTo(-14, -36);
-      // Parte superior central entre orejas
       ctx.lineTo(0, -32);
-      // Oreja derecha
       ctx.lineTo(14, -36);
       ctx.lineTo(34, -48);
       ctx.lineTo(48, -14);
@@ -132,21 +127,20 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
       ctx.closePath();
 
       if (isBump) {
-        ctx.fillStyle = '#505050'; // Relieve grabado
+        ctx.fillStyle = '#555555';
         ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#222222';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#252525';
         ctx.stroke();
       } else {
-        // Tono plateado / gris titanio suave en el color
-        ctx.fillStyle = '#b0b7c3';
+        ctx.fillStyle = '#94a3b8';
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#8c95a5';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#64748b';
         ctx.stroke();
       }
 
-      // Detalle del triángulo nasal/frente característico
+      // Triángulo nasal/frente
       ctx.beginPath();
       ctx.moveTo(0, 22);
       ctx.lineTo(-14, -6);
@@ -156,7 +150,7 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
         ctx.fillStyle = '#808080';
         ctx.fill();
       } else {
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#f1f5f9';
         ctx.fill();
       }
 
@@ -177,6 +171,30 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
   return { colorMap: texC, bumpMap: texB };
 }
 
+// Textura de sombra de contacto suave para el suelo (Gaussian Falloff)
+function createSoftShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const center = size / 2;
+    const gradient = ctx.createRadialGradient(center, center, 0, center, center, center);
+    gradient.addColorStop(0, 'rgba(15, 23, 42, 0.45)');
+    gradient.addColorStop(0.3, 'rgba(15, 23, 42, 0.28)');
+    gradient.addColorStop(0.65, 'rgba(30, 41, 59, 0.10)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export const MakerLabHeroCanvas: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
@@ -186,7 +204,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Verificación de soporte WebGL
+    // Verificación WebGL
     try {
       const canvasTest = document.createElement('canvas');
       const gl = canvasTest.getContext('webgl') || canvasTest.getContext('experimental-webgl');
@@ -212,146 +230,111 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     // 1. Escena, Cámara y Renderizador
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xf8fafc, 8, 22);
+    scene.fog = new THREE.Fog(0xf8fafc, 9, 28);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 650;
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.45, 6.2);
-    camera.lookAt(0, 0.05, 0);
+    camera.position.set(0, 0.35, 6.6);
+    camera.lookAt(0, 0.12, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.15; // Suave, controlado, sin sobreexposición
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // 2. Sistema de Iluminación de Estudio Premium
-    const ambientLight = new THREE.AmbientLight(0xffffff, 2.4);
+    // 2. Iluminación Premium y Refinada (Controlada, sin resplandores excesivos)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.6);
     scene.add(ambientLight);
 
-    // Luz principal dorada con sombra suave
-    const goldKeyLight = new THREE.DirectionalLight(0xf5b82e, 3.5);
-    goldKeyLight.position.set(4, 5.5, 5);
-    goldKeyLight.castShadow = true;
-    goldKeyLight.shadow.mapSize.width = 1024;
-    goldKeyLight.shadow.mapSize.height = 1024;
-    goldKeyLight.shadow.bias = -0.0005;
-    scene.add(goldKeyLight);
+    // Luz principal suave cenital-frontal
+    const mainLight = new THREE.DirectionalLight(0xfffaea, 2.0);
+    mainLight.position.set(3.2, 5.0, 4.2);
+    mainLight.castShadow = true;
+    mainLight.shadow.mapSize.width = 1024;
+    mainLight.shadow.mapSize.height = 1024;
+    mainLight.shadow.bias = -0.0004;
+    scene.add(mainLight);
 
-    // Luz de relleno blanca
-    const fillLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    fillLight.position.set(-4.5, 3.5, 3);
+    // Luz de relleno fría suave
+    const fillLight = new THREE.DirectionalLight(0xf1f5f9, 1.1);
+    fillLight.position.set(-4.0, 2.5, 3.0);
     scene.add(fillLight);
 
-    // Luz superior fría cenital
-    const topLight = new THREE.DirectionalLight(0xeef5ff, 1.8);
-    topLight.position.set(0, 7, 1);
-    scene.add(topLight);
+    // Luz de borde trasera para destacar la silueta del robot
+    const rimLight = new THREE.DirectionalLight(0xfff7e6, 1.2);
+    rimLight.position.set(0, 2.8, -4.0);
+    scene.add(rimLight);
 
-    // Resplandor cálido en el podio (Halo interactivo)
-    const podioGlow = new THREE.PointLight(0xf5b82e, 4.2, 5.0);
-    podioGlow.position.set(0, -0.92, 0);
-    scene.add(podioGlow);
-
-    // 3. Plataforma Circular Minimalista (Podio de Estudio)
-    const platformGroup = new THREE.Group();
-    scene.add(platformGroup);
-
-    const platformGeo = new THREE.CylinderGeometry(2.35, 2.42, 0.22, 64);
-    const platformMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.2,
-      metalness: 0.08,
-    });
-    const platformMesh = new THREE.Mesh(platformGeo, platformMat);
-    platformMesh.position.set(0, -0.95, 0);
-    platformMesh.receiveShadow = true;
-    platformGroup.add(platformMesh);
-
-    // Aro dorado luminoso en el borde del podio
-    const ringGeo = new THREE.CylinderGeometry(2.38, 2.44, 0.06, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xf5b82e });
-    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-    ringMesh.position.set(0, -1.04, 0);
-    platformGroup.add(ringMesh);
-
-    // Halo radial en el suelo
-    const floorHaloGeo = new THREE.RingGeometry(2.44, 2.9, 64);
-    const floorHaloMat = new THREE.MeshBasicMaterial({
-      color: 0xffd15c,
-      transparent: true,
-      opacity: 0.4,
-      side: THREE.DoubleSide
-    });
-    const floorHaloMesh = new THREE.Mesh(floorHaloGeo, floorHaloMat);
-    floorHaloMesh.rotation.x = -Math.PI / 2;
-    floorHaloMesh.position.set(0, -1.06, 0);
-    platformGroup.add(floorHaloMesh);
-
-    // Sombra de contacto circular suave en la superficie del podio
-    const contactShadowGeo = new THREE.RingGeometry(0, 0.95, 48);
-    const contactShadowMat = new THREE.MeshBasicMaterial({
-      color: 0x1e293b,
-      transparent: true,
-      opacity: 0.22,
-      side: THREE.DoubleSide
-    });
-    const contactShadowMesh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
-    contactShadowMesh.rotation.x = -Math.PI / 2;
-    contactShadowMesh.position.set(0, -0.835, 0);
-    platformGroup.add(contactShadowMesh);
-
-    // 4. Arcos Ambientales Dorados de Fondo
-    const archPoints: THREE.Vector3[] = [];
-    const archSegments = 50;
-    const archRadiusX = 4.4;
-    const archRadiusY = 2.8;
-    for (let i = 0; i <= archSegments; i++) {
-      const theta = (i / archSegments) * Math.PI;
-      const x = Math.cos(theta) * archRadiusX;
-      const y = -0.85 + Math.sin(theta) * archRadiusY;
-      const z = -1.3 - Math.sin(theta) * 0.6;
-      archPoints.push(new THREE.Vector3(x, y, z));
-    }
-    const archCurve = new THREE.CatmullRomCurve3(archPoints);
-    const archGeo = new THREE.TubeGeometry(archCurve, 50, 0.024, 12, false);
-    const archMat = new THREE.MeshBasicMaterial({ color: 0xfcd34d });
-    const archMesh = new THREE.Mesh(archGeo, archMat);
-    scene.add(archMesh);
-
-    const outerArchPoints: THREE.Vector3[] = [];
-    for (let i = 0; i <= archSegments; i++) {
-      const theta = (i / archSegments) * Math.PI;
-      const x = Math.cos(theta) * (archRadiusX * 1.25);
-      const y = -0.85 + Math.sin(theta) * (archRadiusY * 1.22);
-      const z = -2.2 - Math.sin(theta) * 0.8;
-      outerArchPoints.push(new THREE.Vector3(x, y, z));
-    }
-    const outerArchCurve = new THREE.CatmullRomCurve3(outerArchPoints);
-    const outerArchGeo = new THREE.TubeGeometry(outerArchCurve, 50, 0.016, 12, false);
-    const outerArchMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.45 });
-    const outerArchMesh = new THREE.Mesh(outerArchGeo, outerArchMat);
-    scene.add(outerArchMesh);
-
-    // 5. Cuadrícula de Perspectiva Discreta
-    const gridHelper = new THREE.GridHelper(26, 32, 0xd0d7e2, 0xe4eaf2);
-    gridHelper.position.set(0, -1.07, 0);
+    // 3. Entorno Espacial: Cuadrícula Fina y Curvas Orbitales Doradas Sutiles (SIN PEDESTAL)
+    // Cuadrícula de suelo técnica y discreta
+    const floorY = -1.22;
+    const gridHelper = new THREE.GridHelper(36, 40, 0xd4dbe6, 0xedf2f7);
+    gridHelper.position.set(0, floorY, 0);
     scene.add(gridHelper);
 
-    // 6. CONSTRUCCIÓN DEL ROBOT PROCEDURAL PUMAKER
+    // Curvas orbitales doradas ultrafinas y elegantes en el fondo
+    const orbitalGroup = new THREE.Group();
+    scene.add(orbitalGroup);
+
+    const goldCurveMat = new THREE.MeshStandardMaterial({
+      color: 0xd6a63b,
+      roughness: 0.25,
+      metalness: 0.85,
+    });
+
+    const createOrbitalRing = (radiusX: number, radiusY: number, tiltX: number, tiltY: number, zPos: number) => {
+      const points: THREE.Vector3[] = [];
+      const segs = 64;
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        points.push(new THREE.Vector3(Math.cos(theta) * radiusX, Math.sin(theta) * radiusY, 0));
+      }
+      const curve = new THREE.CatmullRomCurve3(points);
+      // Grosor ultra fino (0.007) para máxima elegancia arquitectónica
+      const geo = new THREE.TubeGeometry(curve, 64, 0.007, 8, true);
+      const mesh = new THREE.Mesh(geo, goldCurveMat);
+      mesh.rotation.set(tiltX, tiltY, 0);
+      mesh.position.set(0, 0.2, zPos);
+      return mesh;
+    };
+
+    const ring1 = createOrbitalRing(3.2, 1.9, 0.35, -0.2, -1.2);
+    const ring2 = createOrbitalRing(3.9, 2.4, -0.25, 0.3, -2.1);
+    orbitalGroup.add(ring1);
+    orbitalGroup.add(ring2);
+
+    // 4. Sombra de Contacto Suave Flotante en el Suelo
+    const shadowTex = createSoftShadowTexture();
+    const shadowGeo = new THREE.PlaneGeometry(2.4, 2.4);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    });
+    const floatingShadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+    floatingShadowMesh.rotation.x = -Math.PI / 2;
+    floatingShadowMesh.position.set(0, floorY + 0.01, 0);
+    scene.add(floatingShadowMesh);
+
+    // 5. ROBOT PROCEDURAL PUMAKER (FLOTACIÓN LIBRE)
     const robotRoot = new THREE.Group();
     scene.add(robotRoot);
-    robotRoot.position.set(0, 0.05, 0);
+    robotRoot.position.set(0, 0.15, 0);
 
-    // Texturas PBR generadas
     const { colorMap, bumpMap } = generateRobotTextures();
 
-    // Material del chasis con el Puma UNAM
+    // Material del cuerpo cerámico/técnico con el emblema Puma UNAM
     const chassisMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: colorMap,
@@ -361,14 +344,14 @@ export const MakerLabHeroCanvas: React.FC = () => {
       metalness: 0.05,
     });
 
-    // Material dorado metálico pulido para articulaciones
+    // Material dorado pulido para acentos
     const goldAccentMat = new THREE.MeshStandardMaterial({
       color: 0xd6a63b,
       roughness: 0.22,
       metalness: 0.85,
     });
 
-    // Grupo Torso (controla balanceo e inclinación física)
+    // Grupo Torso
     const bodyGroup = new THREE.Group();
     robotRoot.add(bodyGroup);
     bodyGroup.position.set(0, -0.15, 0);
@@ -378,19 +361,18 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const torsoMesh = new THREE.Mesh(torsoGeo, chassisMat);
     torsoMesh.castShadow = true;
     torsoMesh.receiveShadow = true;
-    // Rotar 180° para que el pecho con el Puma UNAM apunte al frente (eje Z positivo)
-    torsoMesh.rotation.y = Math.PI;
+    torsoMesh.rotation.y = Math.PI; // Muestra el escudo Puma al frente
     bodyGroup.add(torsoMesh);
 
-    // Bisel toroidal del torso
-    const bevelGeo = new THREE.TorusGeometry(0.235, 0.025, 32, 64);
+    // Bisel toroidal dorado
+    const bevelGeo = new THREE.TorusGeometry(0.235, 0.024, 32, 64);
     const bevelMesh = new THREE.Mesh(bevelGeo, goldAccentMat);
     bevelMesh.position.set(0, 0.34, 0);
     bevelMesh.rotation.x = Math.PI / 2;
     bevelMesh.castShadow = true;
     bodyGroup.add(bevelMesh);
 
-    // Cuello torneado con perfil paramétrico
+    // Cuello torneado
     const neckPoints = [
       new THREE.Vector2(0.1, -0.05),
       new THREE.Vector2(0.215, -0.05),
@@ -406,27 +388,27 @@ export const MakerLabHeroCanvas: React.FC = () => {
     neckMesh.castShadow = true;
     bodyGroup.add(neckMesh);
 
-    // Grupo Cabeza (gira con mayor velocidad y sigue al cursor)
+    // Grupo Cabeza
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.6, 0);
     bodyGroup.add(headGroup);
 
-    // Carcasa esférica negra obsidiana de la cabeza
+    // Carcasa negra obsidiana de la cabeza
     const headMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1320,
-      roughness: 0.15,
-      metalness: 0.75,
+      color: 0x0f172a,
+      roughness: 0.18,
+      metalness: 0.72,
     });
     const headGeo = new THREE.SphereGeometry(0.28, 64, 64);
     const headMesh = new THREE.Mesh(headGeo, headMat);
     headMesh.castShadow = true;
     headGroup.add(headMesh);
 
-    // Visor esférico con efecto Fresnel aditivo (GlassCapsule)
+    // Visor Fresnel sutil (GlassCapsule)
     const glassUniforms = {
-      color: { value: new THREE.Color(0x35d5ff) }, // Cian tecnológico
-      power: { value: 3.5 },
-      intensity: { value: 0.9 },
+      color: { value: new THREE.Color(0x35d5ff) },
+      power: { value: 3.8 },
+      intensity: { value: 0.75 }, // Suave, controlado, sin sobreexposición
     };
     const glassMat = new THREE.ShaderMaterial({
       uniforms: glassUniforms,
@@ -461,33 +443,29 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const glassMesh = new THREE.Mesh(new THREE.SphereGeometry(0.285, 64, 64), glassMat);
     headGroup.add(glassMesh);
 
-    // 7. SISTEMA DE OJOS Y PARPADEO
+    // Ojos y Parpadeo
     const eyeNormalMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0x00f0ff),
+      color: new THREE.Color(0x00e5ff),
       toneMapped: false,
     });
-
     const eyeHeartMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0xff1e6d), // Rojo/magenta brillante
+      color: new THREE.Color(0xf43f5e),
       toneMapped: false,
     });
 
     const { topPath, bottomPath } = createEyePaths();
-    const topEyeGeo = new THREE.TubeGeometry(topPath, 20, 0.004, 8, false);
-    const bottomEyeGeo = new THREE.TubeGeometry(bottomPath, 20, 0.004, 8, false);
-    const heartEyeGeo = new THREE.TubeGeometry(sharedHeartCurve, 64, 0.0038, 8, true);
+    const topEyeGeo = new THREE.TubeGeometry(topPath, 20, 0.0038, 8, false);
+    const bottomEyeGeo = new THREE.TubeGeometry(bottomPath, 20, 0.0038, 8, false);
+    const heartEyeGeo = new THREE.TubeGeometry(sharedHeartCurve, 64, 0.0036, 8, true);
 
-    // Fábrica de ojo (izquierdo / derecho)
     const createEye = (xPos: number, yRot: number) => {
       const eyeRoot = new THREE.Group();
       eyeRoot.position.set(xPos, -0.015, 0.282);
       eyeRoot.rotation.set(0, yRot, 0);
 
       const normalGroup = new THREE.Group();
-      const topMesh = new THREE.Mesh(topEyeGeo, eyeNormalMat);
-      const bottomMesh = new THREE.Mesh(bottomEyeGeo, eyeNormalMat);
-      normalGroup.add(topMesh);
-      normalGroup.add(bottomMesh);
+      normalGroup.add(new THREE.Mesh(topEyeGeo, eyeNormalMat));
+      normalGroup.add(new THREE.Mesh(bottomEyeGeo, eyeNormalMat));
       eyeRoot.add(normalGroup);
 
       const heartMesh = new THREE.Mesh(heartEyeGeo, eyeHeartMat);
@@ -502,9 +480,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
     headGroup.add(eyeLeft.eyeRoot);
     headGroup.add(eyeRight.eyeRoot);
 
-    // 8. OREJAS Y ANTENAS
+    // Orejas y Antenas
     const earBaseMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
-    const earRingMat = new THREE.MeshStandardMaterial({ color: 0x35d5ff, roughness: 0.2, metalness: 0.5 });
+    const earRingMat = new THREE.MeshStandardMaterial({ color: 0x35d5ff, roughness: 0.25, metalness: 0.4 });
     const earCenterMat = new THREE.MeshStandardMaterial({ color: 0xd6a63b, roughness: 0.3, metalness: 0.8 });
     const antennaTipMat = new THREE.MeshBasicMaterial({ color: 0xf5b82e });
 
@@ -513,24 +491,20 @@ export const MakerLabHeroCanvas: React.FC = () => {
       const dir = isLeft ? -1 : 1;
       earGroup.position.set(dir * 0.29, 0, 0);
 
-      // Base
-      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.025, 32), earBaseMat);
+      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.024, 32), earBaseMat);
       baseMesh.rotation.z = Math.PI / 2;
       earGroup.add(baseMesh);
 
-      // Anillo cian
       const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 16, 32), earRingMat);
       ringM.position.x = dir * 0.014;
       ringM.rotation.y = Math.PI / 2;
       earGroup.add(ringM);
 
-      // Centro dorado
       const centerM = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 32), earCenterMat);
       centerM.position.x = dir * 0.014;
       centerM.rotation.z = Math.PI / 2;
       earGroup.add(centerM);
 
-      // Antena inclinada
       const antGroup = new THREE.Group();
       antGroup.position.set(dir * 0.015, 0.038, 0);
       antGroup.rotation.x = -0.38;
@@ -539,7 +513,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       antStem.position.y = 0.055;
       antGroup.add(antStem);
 
-      const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.008, 16, 16), antennaTipMat);
+      const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 16, 16), antennaTipMat);
       antTip.position.y = 0.115;
       antGroup.add(antTip);
 
@@ -550,19 +524,22 @@ export const MakerLabHeroCanvas: React.FC = () => {
     headGroup.add(createEar(true));
     headGroup.add(createEar(false));
 
-    // 9. INTERACCIÓN Y SEGUIMIENTO DEL MOUSE
+    // 6. CONTROLADORES DE EVENTOS: MOUSE TRACKING GLOBAL & SCROLL DRIVEN
     let targetPointerX = 0;
     let targetPointerY = 0;
     let currentPointerX = 0;
     let currentPointerY = 0;
 
+    let targetScrollFraction = 0;
+    let currentScrollFraction = 0;
+
     let isLoved = false;
     let loveTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1 a 1
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1 a 1
+    // Escucha del puntero global en window para que el robot responda en todo el ancho de la pantalla
+    const handleGlobalPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1; // -1 a +1
+      const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 a +1
       targetPointerX = Math.max(-1, Math.min(1, nx));
       targetPointerY = Math.max(-1, Math.min(1, ny));
     };
@@ -583,20 +560,28 @@ export const MakerLabHeroCanvas: React.FC = () => {
       }, 2200);
     };
 
-    container.addEventListener('pointermove', handlePointerMove);
-    container.addEventListener('pointerleave', handlePointerLeave);
+    // Escucha de scroll para movimiento guiado entre secciones
+    const handleScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop;
+      const heroHeight = container.clientHeight || 700;
+      // Fracción de scroll en el Hero (0 arriba, 1 al salir del Hero)
+      targetScrollFraction = Math.min(Math.max(scrollY / heroHeight, 0), 2.0);
+    };
+
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     container.addEventListener('pointerdown', handlePointerDown);
 
-    // 10. Observer de visibilidad
+    // 7. Observer de visibilidad y resize
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
     observer.observe(container);
 
-    // 11. Redimensionamiento
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -607,10 +592,10 @@ export const MakerLabHeroCanvas: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    // 12. Bucle de Animación a 60 FPS
+    // 8. Bucle de Animación Cinemática & Física (60 FPS)
     const clock = new THREE.Clock();
-    const blinkCycle = 3.2; // Parpadeo cada 3.2 segundos
-    const blinkDuration = 0.22; // Cierre y apertura en 220 ms
+    const blinkCycle = 3.4;
+    const blinkDuration = 0.22;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
@@ -620,50 +605,89 @@ export const MakerLabHeroCanvas: React.FC = () => {
       const delta = Math.min(clock.getDelta(), 0.08);
       const time = clock.getElapsedTime();
 
-      // Suavizado del cursor (Lerp)
-      currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 4.5 * delta);
-      currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 4.5 * delta);
+      // Suavizado del puntero y scroll con inercia física (Lerp)
+      currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 3.5 * delta);
+      currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 3.5 * delta);
+      currentScrollFraction = THREE.MathUtils.lerp(currentScrollFraction, targetScrollFraction, 4.0 * delta);
 
-      // A. Flotación suave idle sobre la plataforma
+      // --- A. DESPLAZAMIENTO LATERAL (LATERAL MOVEMENT) ---
+      // El robot se desplaza físicamente hacia la izquierda o derecha siguiendo el ratón,
+      // acotado a un rango seguro de +/- 1.35 unidades para no tapar los botones CTA.
+      const maxLateralMove = Math.min(1.35, (width / 750));
+      const targetPosX = currentPointerX * maxLateralMove;
+
+      // Desplazamiento por scroll: Al hacer scroll hacia abajo, el robot se desplaza
+      // lateralmente hacia la derecha (+0.85 unidades) y baja suavemente, abriendo espacio
+      // cinematográfico para los textos de la siguiente sección.
+      const scrollOffsetX = currentScrollFraction * 0.95;
+      const scrollOffsetY = -currentScrollFraction * 0.55;
+
+      robotRoot.position.x = THREE.MathUtils.lerp(
+        robotRoot.position.x,
+        targetPosX + scrollOffsetX,
+        2.8 * delta
+      );
+
+      // --- B. FLOTACIÓN LIBRE CONTINUA (IDLE ELEVATION) ---
+      let floatY = 0;
+      let idleSwayZ = 0;
       if (!prefersReducedMotion) {
-        const floatOffset = Math.sin(time * 2.2) * 0.055;
-        robotRoot.position.y = 0.05 + floatOffset;
-
-        // Balanceo sutil en Z y X
-        const swayZ = Math.sin(time * 1.8) * 0.02;
-        robotRoot.rotation.z = swayZ - currentPointerX * 0.08;
+        floatY = Math.sin(time * 2.2) * 0.075; // Flotación armónica de 7.5cm
+        idleSwayZ = Math.sin(time * 1.6) * 0.018; // Leve balanceo en Z
       }
 
-      // B. Cinemática del Cuerpo (Inclinación y traslación)
-      const bodyTargetRotY = currentPointerX * 0.45;
-      const bodyTargetRotX = -currentPointerY * 0.18;
-      bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 6.0 * delta);
-      bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 6.0 * delta);
+      const baseElevation = 0.15;
+      robotRoot.position.y = baseElevation + floatY + scrollOffsetY;
 
-      // C. Mirada de la Cabeza (Seguimiento activo más amplio y ágil)
-      const headTargetRotY = currentPointerX * 0.75;
-      const headTargetRotX = -currentPointerY * 0.42;
-      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 12.0 * delta);
-      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 12.0 * delta);
+      // --- C. SOMBRA DE CONTACTO DINÁMICA BAJO EL ROBOT ---
+      // La sombra sigue al robot en X y Z por el suelo, y se expande/suaviza según la altura
+      floatingShadowMesh.position.x = robotRoot.position.x;
+      floatingShadowMesh.position.z = robotRoot.position.z;
+      const shadowScale = 1.0 + (robotRoot.position.y - baseElevation) * 0.6;
+      floatingShadowMesh.scale.set(shadowScale, shadowScale, shadowScale);
+      shadowMat.opacity = Math.max(0.12, 0.32 - (robotRoot.position.y - baseElevation) * 0.4);
 
-      // D. Parpadeo y Reacción de Corazón
+      // --- D. CINEMÁTICA Y BANQUEO DEL CUERPO ---
+      // Inclinación corporal (banking) en la dirección del movimiento lateral
+      const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
+      const bodyTargetRotY = relativeX * 0.42;
+      const bodyTargetRotX = -currentPointerY * 0.20;
+      const bodyTargetRotZ = -relativeX * 0.14 + idleSwayZ; // Inclinación física de vuelo
+
+      bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 5.0 * delta);
+      bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 5.0 * delta);
+      bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 5.0 * delta);
+
+      // --- E. ORIENTACIÓN DE LA CABEZA Y MIRADA ACTIVA ---
+      // La cabeza gira con mayor velocidad y amplitud hacia el cursor
+      const headTargetRotY = relativeX * 0.82;
+      const headTargetRotX = -currentPointerY * 0.45;
+      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 10.0 * delta);
+      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 10.0 * delta);
+
+      // --- F. MOVIMIENTO SUAVE DE CÁMARA POR SCROLL ---
+      // La cámara reencuadra la escena sutilmente durante el scroll
+      camera.position.y = 0.35 - currentScrollFraction * 0.45;
+      camera.position.z = 6.6 + currentScrollFraction * 0.55;
+      camera.lookAt(robotRoot.position.x * 0.25, 0.12 + scrollOffsetY * 0.3, 0);
+
+      // Paralaje sutil en los anillos orbitales
+      orbitalGroup.position.x = -robotRoot.position.x * 0.15;
+      orbitalGroup.rotation.z = time * 0.04;
+
+      // --- G. SISTEMA DE OJOS: PARPADEO Y REACCIÓN DE CORAZÓN ---
       const cycle = time % blinkCycle;
       let eyeScaleY = 1.0;
 
       if (isLoved) {
-        // Modo enamorado / corazones activos
         eyeLeft.normalGroup.visible = false;
         eyeRight.normalGroup.visible = false;
         eyeLeft.heartMesh.visible = true;
         eyeRight.heartMesh.visible = true;
 
-        // Pequeño latido en los ojos
-        const heartBeat = 1.0 + Math.sin(time * 8.0) * 0.12;
+        const heartBeat = 1.0 + Math.sin(time * 8.5) * 0.12;
         eyeLeft.eyeRoot.scale.set(heartBeat, heartBeat, heartBeat);
         eyeRight.eyeRoot.scale.set(heartBeat, heartBeat, heartBeat);
-
-        // Pulso luminoso dorado en la base
-        podioGlow.intensity = 5.5 + Math.sin(time * 8.0) * 1.5;
       } else {
         eyeLeft.normalGroup.visible = true;
         eyeRight.normalGroup.visible = true;
@@ -678,24 +702,21 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
         eyeLeft.eyeRoot.scale.set(1.0, eyeScaleY, 1.0);
         eyeRight.eyeRoot.scale.set(1.0, eyeScaleY, 1.0);
-        podioGlow.intensity = 4.2;
       }
-
-      // Sombra reactiva a la altura del robot
-      contactShadowMesh.scale.setScalar(1.0 - (robotRoot.position.y - 0.05) * 0.8);
 
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // 13. Limpieza de memoria WebGL
+    // Limpieza al desmontar
     return () => {
       cancelAnimationFrame(animationFrameId);
       motionMediaQuery.removeEventListener('change', handleMotionChange);
       window.removeEventListener('resize', handleResize);
-      container.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      window.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('scroll', handleScroll);
       container.removeEventListener('pointerdown', handlePointerDown);
       observer.disconnect();
 
@@ -703,6 +724,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
       colorMap.dispose();
       bumpMap.dispose();
+      shadowTex.dispose();
       renderer.dispose();
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
@@ -716,9 +738,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
         <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center text-2xl mb-3 shadow-inner">
           🤖
         </div>
-        <h4 className="font-bold text-slate-800 text-sm">Visualizador 3D PUMAKER</h4>
+        <h4 className="font-bold text-slate-800 text-sm">Laboratorio Digital PUMAKER</h4>
         <p className="text-xs text-slate-500 mt-1 max-w-xs">
-          Tu navegador o tarjeta gráfica no soportan aceleración WebGL. Activa la aceleración por hardware para explorar la mascota 3D.
+          Activa la aceleración por hardware WebGL para interactuar con la mascota 3D.
         </p>
       </div>
     );
@@ -730,9 +752,8 @@ export const MakerLabHeroCanvas: React.FC = () => {
       className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
       title="Haz clic en el robot PUMAKER para interactuar"
     >
-      {/* Pista interactiva discreta flotante */}
       {showHeartHint && (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-pink-200 shadow-md text-[11px] font-bold text-pink-600 flex items-center gap-1.5 animate-bounce pointer-events-none z-20">
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-4 py-1.5 rounded-full border border-pink-200 shadow-md text-[11px] font-bold text-pink-600 flex items-center gap-1.5 animate-bounce pointer-events-none z-20">
           <span>❤️</span>
           <span>¡Robot PUMAKER te saluda!</span>
         </div>
