@@ -27,7 +27,15 @@ type FilterType = (typeof FILTER_CATEGORIES)[number];
 
 const STORAGE_KEY = 'pumaker_completed_modules_v1';
 
-export const LearningPathsSection: React.FC = () => {
+interface LearningPathsSectionProps {
+  id?: string;
+  embedded?: boolean;
+}
+
+export const LearningPathsSection: React.FC<LearningPathsSectionProps> = ({
+  id = 'rutas',
+  embedded = false
+}) => {
   const [selectedFilter, setSelectedFilter] = useState<FilterType>('Todas las rutas');
   const [activeRoute, setActiveRoute] = useState<LearningRoute | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,8 +80,19 @@ export const LearningPathsSection: React.FC = () => {
   });
 
   return (
-    <section id="rutas" className="py-20 bg-slate-50/70 border-y border-slate-200/90 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section
+      id={id}
+      className={
+        embedded
+          ? 'space-y-10 relative pt-2'
+          : 'py-20 bg-slate-50/70 border-y border-slate-200/90 relative'
+      }
+    >
+      <div
+        className={
+          embedded ? 'space-y-10' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10'
+        }
+      >
         {/* Encabezado Editorial Moderno */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-slate-200/80">
           <div className="space-y-2">
