@@ -184,30 +184,30 @@ export const Home: React.FC = () => {
         </div>
 
         {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px]">
+        <div className="relative w-full max-w-[96vw] 2xl:max-w-[1520px] mx-auto px-2 sm:px-6 flex-grow flex items-center justify-center min-h-[520px] sm:min-h-[600px] lg:min-h-[700px] xl:min-h-[760px]">
 
-          {/* ARCOS ORBITALES DORADOS DE FONDO (Concéntricos, sutiles, inspirados en la referencia) */}
+          {/* ARCOS ORBITALES DORADOS DE FONDO (Concéntricos, majestuosos, ocupan todo el escenario) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[1] overflow-hidden">
             <svg
-              viewBox="0 0 1200 600"
-              className="w-full max-w-6xl h-auto opacity-75 sm:opacity-90 translate-y-[-6%] transition-opacity duration-700"
+              viewBox="0 0 1600 700"
+              className="w-full max-w-[96vw] 2xl:max-w-[1550px] h-auto opacity-80 sm:opacity-95 translate-y-[-5%] transition-opacity duration-700"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
               <defs>
                 <linearGradient id="orbitGradOuter" x1="0%" y1="100%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#D9A027" stopOpacity="0" />
-                  <stop offset="15%" stopColor="#E2A626" stopOpacity="0.45" />
-                  <stop offset="50%" stopColor="#F5C448" stopOpacity="0.85" />
-                  <stop offset="85%" stopColor="#E2A626" stopOpacity="0.45" />
+                  <stop offset="12%" stopColor="#E2A626" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#F5C448" stopOpacity="0.90" />
+                  <stop offset="88%" stopColor="#E2A626" stopOpacity="0.45" />
                   <stop offset="100%" stopColor="#D9A027" stopOpacity="0" />
                 </linearGradient>
 
                 <linearGradient id="orbitGradInner" x1="0%" y1="100%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#D9A027" stopOpacity="0" />
-                  <stop offset="20%" stopColor="#EAA728" stopOpacity="0.6" />
-                  <stop offset="50%" stopColor="#FFD25E" stopOpacity="0.95" />
-                  <stop offset="80%" stopColor="#EAA728" stopOpacity="0.6" />
+                  <stop offset="18%" stopColor="#EAA728" stopOpacity="0.65" />
+                  <stop offset="50%" stopColor="#FFD25E" stopOpacity="1.0" />
+                  <stop offset="82%" stopColor="#EAA728" stopOpacity="0.65" />
                   <stop offset="100%" stopColor="#D9A027" stopOpacity="0" />
                 </linearGradient>
 
@@ -219,33 +219,33 @@ export const Home: React.FC = () => {
 
               {/* Arco exterior (sutil, radio amplio) */}
               <ellipse
-                cx="600"
-                cy="410"
-                rx="475"
-                ry="215"
+                cx="800"
+                cy="445"
+                rx="670"
+                ry="265"
                 stroke="url(#orbitGradOuter)"
-                strokeWidth="1.8"
+                strokeWidth="2.2"
               />
 
               {/* Arco interior (luminoso, concéntrico) */}
               <ellipse
-                cx="600"
-                cy="420"
-                rx="425"
-                ry="190"
+                cx="800"
+                cy="455"
+                rx="600"
+                ry="235"
                 stroke="url(#orbitGradInner)"
-                strokeWidth="2.8"
+                strokeWidth="3.2"
                 filter="url(#goldGlow)"
               />
             </svg>
           </div>
 
-          {/* TEXTO DE FONDO "PUMAKER" RESPONSIVE, EQUILIBRADO Y MONUMENTAL (z-[2]) */}
+          {/* TEXTO DE FONDO "PUMAKER" RESPONSIVE, IMPONENTE Y SIN VACÍOS (z-[2]) */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-2 sm:px-6 w-full max-w-7xl mx-auto overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-2 sm:px-6 w-full max-w-[96vw] 2xl:max-w-[1520px] mx-auto overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-[-0.03em] leading-none text-center select-none whitespace-nowrap text-[16vw] sm:text-[14.5vw] md:text-[13vw] lg:text-[11.8vw] xl:text-[11rem] 2xl:text-[12.6rem]">
+            <h1 className="font-sans font-black tracking-[-0.03em] leading-none text-center select-none whitespace-nowrap text-[18vw] sm:text-[16.5vw] md:text-[15vw] lg:text-[13.5vw] xl:text-[12.8rem] 2xl:text-[15rem]">
               <span className="text-[#252E3B] tracking-[-0.03em]">PUMA</span>
               <span className="text-[#E2A024] tracking-[-0.03em] ml-[0.01em]">KER</span>
             </h1>
@@ -257,12 +257,12 @@ export const Home: React.FC = () => {
           </div>
 
           {/* BOTONES DESKTOP FLANQUEANDO AL ROBOT CON EQUILIBRIO PERFECTO (z-20) */}
-          <div className="hidden lg:flex items-center justify-between w-full max-w-4xl xl:max-w-5xl mx-auto px-6 absolute top-[68%] -translate-y-1/2 z-20 pointer-events-none">
+          <div className="hidden lg:flex items-center justify-between w-full max-w-5xl xl:max-w-6xl 2xl:max-w-[1400px] mx-auto px-6 xl:px-10 absolute top-[70%] -translate-y-1/2 z-20 pointer-events-none">
             {/* BOTÓN IZQUIERDO: EXPLORAR LABORATORIO */}
             <div ref={btnLeftRef} className="pointer-events-auto">
               <Link
                 to="/explorar"
-                className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#F6B738] via-[#ECA627] to-[#DF971B] hover:brightness-105 text-[#1E2530] font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-500/25 hover:shadow-xl hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-amber-300/60"
+                className="group inline-flex items-center gap-2.5 px-7 xl:px-8 py-3.5 xl:py-4 rounded-full bg-gradient-to-r from-[#F6B738] via-[#ECA627] to-[#DF971B] hover:brightness-105 text-[#1E2530] font-black text-xs xl:text-sm uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-500/25 hover:shadow-xl hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-amber-300/60"
               >
                 <span className="text-base group-hover:scale-110 transition-transform duration-200">🚀</span>
                 <span className="tracking-wide">EXPLORAR LABORATORIO</span>
@@ -274,7 +274,7 @@ export const Home: React.FC = () => {
             <div ref={btnRightRef} className="pointer-events-auto">
               <Link
                 to="/proyectos"
-                className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#252E3B] border border-slate-200/90 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/50 hover:shadow-lg hover:border-[#E2A024]/70 hover:scale-[1.02] active:scale-95 whitespace-nowrap"
+                className="group inline-flex items-center gap-2.5 px-7 xl:px-8 py-3.5 xl:py-4 rounded-full bg-white hover:bg-slate-50 text-[#252E3B] border border-slate-200/90 font-black text-xs xl:text-sm uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/50 hover:shadow-lg hover:border-[#E2A024]/70 hover:scale-[1.02] active:scale-95 whitespace-nowrap"
               >
                 <Layers className="w-4 h-4 text-[#E2A024] group-hover:scale-110 transition-transform duration-200" />
                 <span className="tracking-wide">INICIAR PROYECTO</span>
@@ -308,9 +308,9 @@ export const Home: React.FC = () => {
         {/* 1.D MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
         <div
           ref={hudRef}
-          className="w-full max-w-4xl mx-auto px-4 pt-2 pb-2 z-20 pointer-events-auto"
+          className="w-full max-w-4xl xl:max-w-5xl mx-auto px-4 pt-3 pb-3 z-20 pointer-events-auto"
         >
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
+          <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/40 rounded-full px-8 sm:px-12 py-4 flex items-center justify-around gap-4 sm:gap-8 text-center">
             {/* 46 Recursos */}
             <div className="flex items-center gap-3">
               <FlaskConical className="w-5 h-5 text-[#E2A024]" />

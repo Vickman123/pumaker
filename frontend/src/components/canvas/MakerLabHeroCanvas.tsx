@@ -234,11 +234,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
     scene.fog = new THREE.Fog(0xf6f7fa, 12, 32);
 
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 650;
+    const height = container.clientHeight || 750;
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 6.6);
-    camera.lookAt(0, 0.12, 0);
+    // Cámara más cercana para darle mayor escala y presencia al robot en el hero
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.22, 5.0);
+    camera.lookAt(0, 0.08, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -248,17 +249,17 @@ export const MakerLabHeroCanvas: React.FC = () => {
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1; // Iluminación suave de estudio, sin sobreexposición
+    renderer.toneMappingExposure = 1.12; // Iluminación suave de estudio, sin sobreexposición
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     // 2. Iluminación Premium de Estudio (Luz suave, sin resplandores excesivos ni halos)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.45);
     scene.add(ambientLight);
 
     // Luz principal suave cenital-frontal
-    const mainLight = new THREE.DirectionalLight(0xfffaea, 1.6);
+    const mainLight = new THREE.DirectionalLight(0xfffaea, 1.65);
     mainLight.position.set(3.2, 5.0, 4.2);
     mainLight.castShadow = true;
     mainLight.shadow.mapSize.width = 1024;
@@ -267,25 +268,25 @@ export const MakerLabHeroCanvas: React.FC = () => {
     scene.add(mainLight);
 
     // Luz de relleno neutra suave
-    const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xf1f5f9, 0.85);
     fillLight.position.set(-4.0, 2.5, 3.0);
     scene.add(fillLight);
 
     // Luz de borde trasera sutil para separar la silueta del robot del fondo
-    const rimLight = new THREE.DirectionalLight(0xfff7e6, 0.7);
+    const rimLight = new THREE.DirectionalLight(0xfff7e6, 0.75);
     rimLight.position.set(0, 2.8, -4.0);
     scene.add(rimLight);
 
     // 3. Entorno Espacial: Sombra de Contacto Suave (SIN CUADRÍCULA NI PEDESTAL)
     const floorY = -1.22;
 
-    // 4. Sombra de Contacto Suave Flotante en el Suelo
+    // 4. Sombra de Contacto Suave Flotante en el Suelo (proporcional al tamaño mayor)
     const shadowTex = createSoftShadowTexture();
-    const shadowGeo = new THREE.PlaneGeometry(2.2, 2.2);
+    const shadowGeo = new THREE.PlaneGeometry(3.0, 3.0);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
-      opacity: 0.20,
+      opacity: 0.28,
       depthWrite: false,
     });
     const floatingShadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
@@ -503,7 +504,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let loveTimer: ReturnType<typeof setTimeout> | null = null;
 
     // Escucha del puntero global en window para que el robot responda en todo el ancho de la pantalla
-    const handleGlobalPointerMove = (e: PointerEvent) => {
+    const handleGlobalPointerMove = (e: MouseEvent | PointerEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1; // -1 a +1
       const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 a +1
       targetPointerX = Math.max(-1, Math.min(1, nx));
@@ -535,6 +536,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     };
 
     window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    window.addEventListener('mousemove', handleGlobalPointerMove, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave);
     window.addEventListener('scroll', handleScroll, { passive: true });
     container.addEventListener('pointerdown', handlePointerDown);
@@ -571,69 +573,73 @@ export const MakerLabHeroCanvas: React.FC = () => {
       const delta = Math.min(clock.getDelta(), 0.08);
       const time = clock.getElapsedTime();
 
-      // Suavizado del puntero y scroll con inercia física (Lerp suave y natural)
-      currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 2.5 * delta);
-      currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 2.5 * delta);
+      // Suavizado del puntero fluido y reactivo con inercia física (Lerp natural)
+      currentPointerX = THREE.MathUtils.lerp(currentPointerX, targetPointerX, 5.5 * delta);
+      currentPointerY = THREE.MathUtils.lerp(currentPointerY, targetPointerY, 5.5 * delta);
       currentScrollFraction = THREE.MathUtils.lerp(currentScrollFraction, targetScrollFraction, 3.5 * delta);
 
-      // --- A. DESPLAZAMIENTO LATERAL RESTRINGIDO Y CALMO ---
-      // Acotado a un rango muy estrecho (+/- 0.38) para que el robot se mantenga siempre como
-      // eje central equilibrado y nunca compita con los textos ni choque con los botones CTA.
-      const maxLateralMove = Math.min(0.38, (width / 2800));
+      // --- A. DESPLAZAMIENTO LATERAL CONTROLADO ---
+      const maxLateralMove = Math.min(0.42, (width / 2600));
       const targetPosX = currentPointerX * maxLateralMove;
 
       // Desplazamiento sutil por scroll: transición limpia y elegante
       const scrollOffsetX = currentScrollFraction * 0.45;
-      const scrollOffsetY = -currentScrollFraction * 0.40;
+      const scrollOffsetY = -currentScrollFraction * 0.35;
 
       robotRoot.position.x = THREE.MathUtils.lerp(
         robotRoot.position.x,
         targetPosX + scrollOffsetX,
-        2.2 * delta
+        2.8 * delta
       );
 
-      // --- B. FLOTACIÓN LIBRE CONTINUA (IDLE ELEVATION CONTROLADA) ---
+      // --- B. FLOTACIÓN LIBRE CONTINUA ---
       let floatY = 0;
       let idleSwayZ = 0;
       if (!prefersReducedMotion) {
-        floatY = Math.sin(time * 1.8) * 0.035; // Flotación armónica suave de 3.5cm
-        idleSwayZ = Math.sin(time * 1.4) * 0.012; // Leve balanceo en Z orgánico
+        floatY = Math.sin(time * 1.8) * 0.04; // Flotación armónica de 4cm
+        idleSwayZ = Math.sin(time * 1.4) * 0.015; // Leve balanceo en Z
       }
 
       const baseElevation = 0.15;
       robotRoot.position.y = baseElevation + floatY + scrollOffsetY;
 
       // --- C. SOMBRA DE CONTACTO DINÁMICA BAJO EL ROBOT ---
-      // Sombra tenue, con caída suave que acompaña al robot
       floatingShadowMesh.position.x = robotRoot.position.x;
       floatingShadowMesh.position.z = robotRoot.position.z;
       const shadowScale = 1.0 + (robotRoot.position.y - baseElevation) * 0.35;
       floatingShadowMesh.scale.set(shadowScale, shadowScale, shadowScale);
-      shadowMat.opacity = Math.max(0.08, 0.20 - (robotRoot.position.y - baseElevation) * 0.25);
+      shadowMat.opacity = Math.max(0.12, 0.28 - (robotRoot.position.y - baseElevation) * 0.25);
 
       // --- D. CINEMÁTICA Y BANQUEO DEL CUERPO ---
-      // Inclinación corporal sutil y refinada
       const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
-      const bodyTargetRotY = relativeX * 0.22;
-      const bodyTargetRotX = -currentPointerY * 0.10;
-      const bodyTargetRotZ = -relativeX * 0.06 + idleSwayZ;
+      const bodyTargetRotY = relativeX * 0.32;
+      const bodyTargetRotX = -currentPointerY * 0.14;
+      const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ;
 
-      bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 3.5 * delta);
-      bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 3.5 * delta);
-      bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 3.5 * delta);
+      bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 4.5 * delta);
+      bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 4.5 * delta);
+      bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 4.5 * delta);
 
-      // --- E. ORIENTACIÓN DE LA CABEZA Y MIRADA ACTIVA ---
-      // Rotación controlada de la cabeza hacia el cursor con amortiguación suave
-      const headTargetRotY = relativeX * 0.42;
-      const headTargetRotX = -currentPointerY * 0.22;
-      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 6.0 * delta);
-      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 6.0 * delta);
+      // --- E. ORIENTACIÓN DE LA CABEZA Y SEGUIMIENTO ACTIVO DE MIRADA AL CURSOR ---
+      // La cabeza gira claramente hacia el cursor (horizontal y vertical)
+      const headTargetRotY = relativeX * 0.72;
+      const headTargetRotX = -currentPointerY * 0.38;
+      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 8.0 * delta);
+      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 8.0 * delta);
+
+      // --- E.2 DESPLAZAMIENTO DINÁMICO DE LOS OJOS (GAZE TRACKING) ---
+      // Los ojos cian se desplazan sobre la curvatura de la visera esférica mirando activamente al cursor
+      const eyeGazeX = relativeX * 0.024;
+      const eyeGazeY = -currentPointerY * 0.020;
+      eyeLeft.eyeRoot.position.x = -0.07 + eyeGazeX;
+      eyeRight.eyeRoot.position.x = 0.07 + eyeGazeX;
+      eyeLeft.eyeRoot.position.y = -0.015 + eyeGazeY;
+      eyeRight.eyeRoot.position.y = -0.015 + eyeGazeY;
 
       // --- F. MOVIMIENTO SUAVE DE CÁMARA POR SCROLL ---
-      // La cámara reencuadra la escena sutilmente sin giros bruscos
-      camera.position.y = 0.35 - currentScrollFraction * 0.25;
-      camera.position.z = 6.6 + currentScrollFraction * 0.35;
-      camera.lookAt(robotRoot.position.x * 0.15, 0.12 + scrollOffsetY * 0.2, 0);
+      camera.position.y = 0.22 - currentScrollFraction * 0.25;
+      camera.position.z = 5.0 + currentScrollFraction * 0.35;
+      camera.lookAt(robotRoot.position.x * 0.15, 0.08 + scrollOffsetY * 0.2, 0);
 
       // --- G. SISTEMA DE OJOS: PARPADEO Y REACCIÓN DE CORAZÓN ---
       const cycle = time % blinkCycle;
