@@ -175,12 +175,12 @@ export const Home: React.FC = () => {
         {/* 1.B ESCENARIO CENTRAL CON PALABRA "PUMAKER", ROBOT Y BOTONES */}
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px]">
 
-          {/* TEXTO DE FONDO "PUMAKER" RESPONSIVE, EQUILIBRADO Y NUNCA RECORTADO (z-0) */}
+          {/* TEXTO DE FONDO "PUMAKER" GRANDE, MONUMENTAL Y SIN RECORTES (z-0) */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 px-4 sm:px-8 max-w-7xl mx-auto overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 px-2 sm:px-6 w-full mx-auto overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-tight leading-none text-center select-none text-[14vw] sm:text-[12.5vw] md:text-[11vw] lg:text-[9.5vw] xl:text-[8.8rem] max-w-full">
+            <h1 className="font-sans font-black tracking-tight leading-none text-center select-none whitespace-nowrap text-[17vw] sm:text-[15.5vw] md:text-[14vw] lg:text-[13vw] xl:text-[12.2rem] 2xl:text-[14.2rem]">
               <span className="text-[#303747] tracking-tight">PUMA</span>
               <span className="text-[#D9A927] tracking-tight ml-[0.02em]">KER</span>
             </h1>
