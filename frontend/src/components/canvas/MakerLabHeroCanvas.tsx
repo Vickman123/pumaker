@@ -275,43 +275,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
     rimLight.position.set(0, 2.8, -4.0);
     scene.add(rimLight);
 
-    // 3. Entorno Espacial: Cuadrícula Fina y Curvas Orbitales Doradas Sutiles (SIN PEDESTAL)
+    // 3. Entorno Espacial: Cuadrícula Fina y Sombra de Contacto Suave (SIN PEDESTAL)
     // Cuadrícula de suelo técnica y discreta
     const floorY = -1.22;
     const gridHelper = new THREE.GridHelper(36, 40, 0xd4dbe6, 0xedf2f7);
     gridHelper.position.set(0, floorY, 0);
     scene.add(gridHelper);
-
-    // Curvas orbitales doradas ultrafinas y elegantes en el fondo
-    const orbitalGroup = new THREE.Group();
-    scene.add(orbitalGroup);
-
-    const goldCurveMat = new THREE.MeshStandardMaterial({
-      color: 0xd6a63b,
-      roughness: 0.25,
-      metalness: 0.85,
-    });
-
-    const createOrbitalRing = (radiusX: number, radiusY: number, tiltX: number, tiltY: number, zPos: number) => {
-      const points: THREE.Vector3[] = [];
-      const segs = 64;
-      for (let i = 0; i <= segs; i++) {
-        const theta = (i / segs) * Math.PI * 2;
-        points.push(new THREE.Vector3(Math.cos(theta) * radiusX, Math.sin(theta) * radiusY, 0));
-      }
-      const curve = new THREE.CatmullRomCurve3(points);
-      // Grosor ultra fino (0.007) para máxima elegancia arquitectónica
-      const geo = new THREE.TubeGeometry(curve, 64, 0.007, 8, true);
-      const mesh = new THREE.Mesh(geo, goldCurveMat);
-      mesh.rotation.set(tiltX, tiltY, 0);
-      mesh.position.set(0, 0.2, zPos);
-      return mesh;
-    };
-
-    const ring1 = createOrbitalRing(3.2, 1.9, 0.35, -0.2, -1.2);
-    const ring2 = createOrbitalRing(3.9, 2.4, -0.25, 0.3, -2.1);
-    orbitalGroup.add(ring1);
-    orbitalGroup.add(ring2);
 
     // 4. Sombra de Contacto Suave Flotante en el Suelo
     const shadowTex = createSoftShadowTexture();
@@ -670,10 +639,6 @@ export const MakerLabHeroCanvas: React.FC = () => {
       camera.position.y = 0.35 - currentScrollFraction * 0.45;
       camera.position.z = 6.6 + currentScrollFraction * 0.55;
       camera.lookAt(robotRoot.position.x * 0.25, 0.12 + scrollOffsetY * 0.3, 0);
-
-      // Paralaje sutil en los anillos orbitales
-      orbitalGroup.position.x = -robotRoot.position.x * 0.15;
-      orbitalGroup.rotation.z = time * 0.04;
 
       // --- G. SISTEMA DE OJOS: PARPADEO Y REACCIÓN DE CORAZÓN ---
       const cycle = time % blinkCycle;

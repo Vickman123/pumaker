@@ -181,7 +181,7 @@ export const Home: React.FC = () => {
             ref={bgTextRef}
             className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-tighter leading-none text-slate-300/35 text-[22vw] sm:text-[19vw] lg:text-[16vw] whitespace-nowrap drop-shadow-xs select-none">
+            <h1 className="font-sans font-black tracking-tighter leading-none text-slate-950/85 sm:text-black/90 bg-gradient-to-b from-slate-950 via-slate-900/90 to-slate-800/75 bg-clip-text text-transparent text-[22vw] sm:text-[19vw] lg:text-[16vw] whitespace-nowrap drop-shadow-sm select-none">
               PUMAKER
             </h1>
           </div>
