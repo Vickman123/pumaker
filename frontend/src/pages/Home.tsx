@@ -246,7 +246,7 @@ export const Home: React.FC = () => {
           {/* LOGO OFICIAL PUMAKER DE FONDO (z-[2]) - Fiel a la referencia institucional */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-4 sm:px-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-[1240px] mx-auto overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-4 sm:px-8 w-full max-w-5xl lg:max-w-6xl xl:max-w-[1240px] mx-auto overflow-hidden -translate-y-5 sm:-translate-y-7 lg:-translate-y-9"
           >
             <img
               src={getAssetUrl('images/pumaker-logo-official.png')}
