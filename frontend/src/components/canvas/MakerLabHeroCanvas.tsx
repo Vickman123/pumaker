@@ -217,9 +217,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     let hopState: HopState = 'IDLE';
     let hopTimer = 0;
-    // Intervalo semi-aleatorio controlado de 6 a 10 segundos
-    let timeUntilNextHop = 6.0 + Math.random() * 4.0;
-    let jumpHeight = 0.28;
+    // Intervalo semi-aleatorio más ágil: entre 4 y 7 segundos
+    let timeUntilNextHop = 4.0 + Math.random() * 3.0;
+    let jumpHeight = 0.52;
     let apexTiltZ = 0;
     let apexTiltX = 0;
 
@@ -232,7 +232,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     // Pulso luminoso de la plataforma
     let platformPulseTimer = 0;
-    const platformPulseDuration = 0.65; // 650 ms (dentro del rango 500-800 ms)
+    const platformPulseDuration = 0.75; // 750 ms (dentro del rango 500-800 ms)
 
     // 10. Interactividad de Arrastre Manual y Reacción al Cursor
     let isDragging = false;
@@ -279,8 +279,8 @@ export const MakerLabHeroCanvas: React.FC = () => {
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1 a 1
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1 a 1
 
-        cursorTargetY = nx * 0.14; // ~8 grados hacia el cursor
-        cursorTargetX = -ny * 0.09; // ~5 grados inclinación
+        cursorTargetY = nx * 0.28; // ~16 grados hacia el cursor (más evidente y reactivo)
+        cursorTargetX = -ny * 0.18; // ~10 grados inclinación
       }
     };
 
@@ -346,13 +346,13 @@ export const MakerLabHeroCanvas: React.FC = () => {
       let swayX = 0;
 
       if (!prefersReducedMotion) {
-        // Flotación continua suave con periodo de ~3.4 segundos y amplitud de ~5-6px (0.065 unidades)
-        const floatFrequency = (2 * Math.PI) / 3.4;
-        floatY = Math.sin(time * floatFrequency) * 0.065;
+        // Flotación continua claramente visible con ciclo de ~3.0 segundos y amplitud de ~12-14px (0.135 unidades)
+        const floatFrequency = (2 * Math.PI) / 3.0;
+        floatY = Math.sin(time * floatFrequency) * 0.135;
 
-        // Balanceo orgánico en Z y leve cabeceo en X (~2 a 3 grados)
-        swayZ = Math.sin(time * floatFrequency * 0.8 + 0.4) * 0.04;
-        swayX = Math.cos(time * floatFrequency * 0.6) * 0.03;
+        // Balanceo orgánico en Z y cabeceo en X claramente perceptibles (~5.5 y 4 grados)
+        swayZ = Math.sin(time * floatFrequency * 0.85 + 0.4) * 0.095;
+        swayX = Math.cos(time * floatFrequency * 0.65) * 0.07;
 
         // --- B. MÁQUINA DE ESTADOS DE REBOTES ESPONTÁNEOS ---
         switch (hopState) {
@@ -368,24 +368,24 @@ export const MakerLabHeroCanvas: React.FC = () => {
             if (timeUntilNextHop <= 0) {
               hopState = 'ANTICIPATION';
               hopTimer = 0;
-              // Variación orgánica en altura e inclinación
-              jumpHeight = 0.26 + Math.random() * 0.08;
-              apexTiltZ = (Math.random() - 0.5) * 0.06;
-              apexTiltX = (Math.random() - 0.5) * 0.04;
+              // Salto visible y elástico con variación orgánica
+              jumpHeight = 0.50 + Math.random() * 0.15;
+              apexTiltZ = (Math.random() - 0.5) * 0.14;
+              apexTiltX = (Math.random() - 0.5) * 0.09;
             }
             break;
           }
 
           case 'ANTICIPATION': {
-            // Anticipación: se hunde ligeramente y se aplasta unos píxeles (duración ~0.20s)
+            // Anticipación: se comprime hacia abajo con squash claro (duración ~0.20s)
             hopTimer += delta;
             const p = Math.min(1, hopTimer / 0.20);
             const ease = Math.sin(p * Math.PI * 0.5);
 
-            hopOffsetY = -0.045 * ease;
-            hopScaleY = 1.0 - 0.075 * ease;
-            hopScaleX = 1.0 + 0.038 * ease;
-            hopScaleZ = 1.0 + 0.038 * ease;
+            hopOffsetY = -0.09 * ease;
+            hopScaleY = 1.0 - 0.16 * ease;
+            hopScaleX = 1.0 + 0.08 * ease;
+            hopScaleZ = 1.0 + 0.08 * ease;
 
             if (p >= 1) {
               hopState = 'IMPULSE';
@@ -395,17 +395,17 @@ export const MakerLabHeroCanvas: React.FC = () => {
           }
 
           case 'IMPULSE': {
-            // Impulso: sube de forma rápida y elástica con estiramiento vertical (duración ~0.30s)
+            // Impulso: sube con energía elástica y stretch vertical visible (duración ~0.30s)
             hopTimer += delta;
             const p = Math.min(1, hopTimer / 0.30);
             const ease = 1 - Math.pow(1 - p, 2.4);
 
-            hopOffsetY = -0.045 + (jumpHeight + 0.045) * ease;
+            hopOffsetY = -0.09 + (jumpHeight + 0.09) * ease;
 
             const stretch = Math.sin(p * Math.PI);
-            hopScaleY = 1.0 + 0.065 * stretch;
-            hopScaleX = 1.0 - 0.032 * stretch;
-            hopScaleZ = 1.0 - 0.032 * stretch;
+            hopScaleY = 1.0 + 0.15 * stretch;
+            hopScaleX = 1.0 - 0.075 * stretch;
+            hopScaleZ = 1.0 - 0.075 * stretch;
 
             hopRotZ = apexTiltZ * p;
             hopRotX = apexTiltX * p;
@@ -442,9 +442,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
             hopOffsetY = jumpHeight * (1.0 - ease);
 
-            hopScaleY = 1.0 + 0.035 * (1.0 - p);
-            hopScaleX = 1.0 - 0.018 * (1.0 - p);
-            hopScaleZ = 1.0 - 0.018 * (1.0 - p);
+            hopScaleY = 1.0 + 0.07 * (1.0 - p);
+            hopScaleX = 1.0 - 0.035 * (1.0 - p);
+            hopScaleZ = 1.0 - 0.035 * (1.0 - p);
 
             hopRotZ = apexTiltZ * (1.0 - p);
             hopRotX = apexTiltX * (1.0 - p);
@@ -459,15 +459,15 @@ export const MakerLabHeroCanvas: React.FC = () => {
           }
 
           case 'LANDING': {
-            // Aterrizaje: pequeño squash visual elástico (duración ~0.14s)
+            // Aterrizaje: squash elástico bien visible al tocar la base (duración ~0.14s)
             hopTimer += delta;
             const p = Math.min(1, hopTimer / 0.14);
             const squash = Math.sin(p * Math.PI);
 
-            hopOffsetY = -0.038 * squash;
-            hopScaleY = 1.0 - 0.085 * squash;
-            hopScaleX = 1.0 + 0.042 * squash;
-            hopScaleZ = 1.0 + 0.042 * squash;
+            hopOffsetY = -0.075 * squash;
+            hopScaleY = 1.0 - 0.18 * squash;
+            hopScaleX = 1.0 + 0.09 * squash;
+            hopScaleZ = 1.0 + 0.09 * squash;
 
             if (p >= 1) {
               hopState = 'RECOVERY';
@@ -477,15 +477,15 @@ export const MakerLabHeroCanvas: React.FC = () => {
           }
 
           case 'RECOVERY': {
-            // Recuperación: rebote secundario mínimo (~20% altura) y estabilización suave (duración ~0.30s)
+            // Recuperación: rebote secundario elástico y estabilización suave (duración ~0.30s)
             hopTimer += delta;
             const p = Math.min(1, hopTimer / 0.30);
-            const secondaryBounce = Math.sin(p * Math.PI) * 0.04 * (1.0 - p);
+            const secondaryBounce = Math.sin(p * Math.PI) * 0.10 * (1.0 - p);
 
             hopOffsetY = secondaryBounce;
-            hopScaleY = 1.0 + secondaryBounce * 0.35;
-            hopScaleX = 1.0 - secondaryBounce * 0.18;
-            hopScaleZ = 1.0 - secondaryBounce * 0.18;
+            hopScaleY = 1.0 + secondaryBounce * 0.5;
+            hopScaleX = 1.0 - secondaryBounce * 0.25;
+            hopScaleZ = 1.0 - secondaryBounce * 0.25;
             hopRotZ = 0;
             hopRotX = 0;
 
@@ -495,8 +495,8 @@ export const MakerLabHeroCanvas: React.FC = () => {
               hopScaleX = 1;
               hopScaleY = 1;
               hopScaleZ = 1;
-              // Siguiente rebote en intervalo aleatorio controlado entre 6 y 10 segundos
-              timeUntilNextHop = 6.0 + Math.random() * 4.0;
+              // Siguiente rebote en intervalo controlado de 4 a 7 segundos
+              timeUntilNextHop = 4.0 + Math.random() * 3.0;
             }
             break;
           }
@@ -514,8 +514,8 @@ export const MakerLabHeroCanvas: React.FC = () => {
       modelAnimationGroup.rotation.x = swayX + hopRotX;
 
       // 2. Interpolación del cursor y arrastre del usuario
-      cursorCurrentY += (cursorTargetY - cursorCurrentY) * 0.08;
-      cursorCurrentX += (cursorTargetX - cursorCurrentX) * 0.08;
+      cursorCurrentY += (cursorTargetY - cursorCurrentY) * 0.09;
+      cursorCurrentX += (cursorTargetX - cursorCurrentX) * 0.09;
 
       userOrbitY += (targetUserOrbitY - userOrbitY) * 0.12;
       userOrbitX += (targetUserOrbitX - userOrbitX) * 0.12;
@@ -523,7 +523,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       modelParentGroup.rotation.y = userOrbitY + cursorCurrentY;
       modelParentGroup.rotation.x = userOrbitX + cursorCurrentX;
 
-      // --- D. PULSO LUMINOSO DORADO EN EL PODIO (500–800 ms) ---
+      // --- D. PULSO LUMINOSO DORADO EN EL PODIO (750 ms) ---
       if (platformPulseTimer > 0) {
         platformPulseTimer = Math.max(0, platformPulseTimer - delta);
         const pulseProgress = 1.0 - (platformPulseTimer / platformPulseDuration); // 0 a 1
@@ -532,16 +532,16 @@ export const MakerLabHeroCanvas: React.FC = () => {
         // Destello dorado brillante en el borde
         ringMat.color.setRGB(
           0.96 + 0.04 * wave,
-          0.72 + 0.24 * wave,
-          0.18 + 0.52 * wave
+          0.72 + 0.28 * wave,
+          0.18 + 0.65 * wave
         );
 
-        // Expansión radial sutil de la luz en el suelo
-        floorHaloMesh.scale.set(1.0 + wave * 0.08, 1.0 + wave * 0.08, 1.0);
-        floorHaloMat.opacity = 0.45 + wave * 0.42;
+        // Expansión radial de la luz en el suelo
+        floorHaloMesh.scale.set(1.0 + wave * 0.16, 1.0 + wave * 0.16, 1.0);
+        floorHaloMat.opacity = 0.45 + wave * 0.48;
 
         // Pulso de intensidad lumínica debajo del podio
-        podioGlow.intensity = 4.5 + wave * 3.5;
+        podioGlow.intensity = 4.5 + wave * 5.5;
       } else {
         ringMat.color.setHex(0xf5b82e);
         floorHaloMesh.scale.set(1.0, 1.0, 1.0);
