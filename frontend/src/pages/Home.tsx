@@ -30,7 +30,9 @@ import {
   CheckCircle2,
   ChevronRight,
   Sliders,
-  Award
+  Award,
+  GraduationCap,
+  Users
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -144,135 +146,129 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-white text-slate-800 selection:bg-puma-gold selection:text-puma-dark min-h-screen">
-      {/* 1. HERO — EXPERIENCIA INMERSIVA PUMAKER (BLANCO, DORADO Y AZUL MARINO) */}
+      {/* 1. HERO — EXPERIENCIA INTEGRADA DIGITAL CREATIVE LAB (MINIMALISMO BLANCO & DORADO) */}
       <section
         ref={heroRef}
-        className="relative min-h-[90vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-200 pt-10 lg:pt-14"
+        className="relative min-h-[88vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FAFBFD] via-[#F4F6F9] to-white border-b border-slate-100 pt-8 pb-8"
       >
-        {/* Cuadrícula sutil técnica / Blueprint */}
-        <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#CBD5E1_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none" />
+        {/* Curvas luminosas ambientales sutiles de fondo */}
+        <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[520px] h-[520px] bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/6 w-72 h-72 bg-blue-100/25 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Resplandores ambientales dorados y azul marino muy suaves */}
-        <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-200/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-blue-200/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
           {/* Columna Izquierda: Manifiesto Editorial & Acciones */}
-          <div className="lg:col-span-6 space-y-6">
-            {/* Tech Tag / Badge Institucional */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-amber-300/80 text-puma-dark text-xs font-mono tracking-wider shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-puma-navy">PC PUMA · UNAM</span>
-              <span className="text-slate-300">|</span>
-              <span className="text-amber-700 font-bold">DIGITAL CREATIVE LAB</span>
+          <div className="lg:col-span-5 space-y-6">
+            {/* Tag / Badge Minimalista */}
+            <div className="flex items-center gap-2.5 text-xs font-mono font-bold tracking-widest text-slate-500 uppercase">
+              <span>DIGITAL CREATIVE LAB</span>
+              <span className="w-8 h-[2px] bg-puma-gold inline-block rounded-full" />
             </div>
 
-            {/* Título Monumental Asimétrico */}
-            <div className="space-y-1">
+            {/* Título Monumental Minimalista */}
+            <div className="space-y-0.5">
               <h1
                 ref={titleLine1Ref}
-                className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05] text-puma-dark uppercase font-sans"
+                className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-slate-900 font-sans"
               >
-                NO SOLO APRENDAS <br />
-                A HACERLO.
+                No solo aprendas <br />
+                a hacerlo.
               </h1>
               <span
                 ref={titleLine2Ref}
-                className="block text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1] text-transparent bg-clip-text bg-gradient-to-r from-puma-gold via-amber-500 to-yellow-600 uppercase font-sans drop-shadow-sm"
+                className="block text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-puma-gold font-sans"
               >
-                HAZLO.
+                Hazlo.
               </span>
             </div>
 
             {/* Subtítulo de Laboratorio */}
             <p
               ref={subtitleRef}
-              className="text-sm sm:text-base text-slate-600 max-w-xl font-normal leading-relaxed"
+              className="text-sm sm:text-base text-slate-600 max-w-md font-normal leading-relaxed"
             >
-              <strong className="text-puma-dark font-semibold">Aprende. Experimenta. Construye. Reinventa.</strong>{' '}
-              PUMAKER es el espacio de innovación abierta de la UNAM para explorar tecnologías emergentes, dominar herramientas de fabricación digital y transformar ideas en proyectos funcionales.
+              Laboratorio de innovación abierta de la UNAM para explorar, crear y construir con tecnología.
             </p>
 
-            {/* CTAs de Alto Impacto */}
+            {/* CTAs de Alto Impacto (Pills minimalistas) */}
             <div ref={ctaGroupRef} className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 to="/explorar"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-puma-dark font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md shadow-amber-500/20 active:scale-95"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 via-puma-gold to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-900 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-95"
               >
-                <Compass className="w-4 h-4" />
+                <span className="text-sm">🚀</span>
                 <span>Explorar Laboratorio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 to="/proyectos"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-puma-navy hover:bg-puma-dark text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md shadow-blue-950/20 active:scale-95 border border-puma-navy"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/90 hover:bg-white text-slate-800 border border-slate-200/90 font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:shadow-md hover:border-slate-300 hover:scale-[1.02] active:scale-95"
               >
-                <FolderGit2 className="w-4 h-4 text-puma-gold" />
-                <span>Iniciar mi Primer Proyecto</span>
+                <span className="text-sm">📦</span>
+                <span>Iniciar Proyecto</span>
               </Link>
-            </div>
-
-            {/* Terminal Blueprint Meta */}
-            <div className="flex items-center gap-6 pt-4 text-[11px] font-mono text-slate-500 border-t border-slate-200">
-              <span className="flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5 text-puma-gold" />
-                <span className="font-semibold text-puma-dark">OPEN_ACCESS: TRUE</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-puma-navy" />
-                <span>0MS_LATENCY (NO_AUTH)</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>CC-BY-SA 4.0</span>
-              </span>
             </div>
           </div>
 
-          {/* Columna Derecha: Three.js Escultura Emblemática (Interactivo: Clic y arrastra para rotar) */}
-          <div className="lg:col-span-6 relative w-full h-[450px] sm:h-[520px] lg:h-[620px] flex items-center justify-center">
-            {/* Marco técnico decorativo */}
-            <div className="absolute inset-0 border border-slate-200/90 rounded-3xl pointer-events-none overflow-hidden bg-gradient-to-b from-white/70 via-slate-50/50 to-white/90 shadow-sm backdrop-blur-sm">
-              <div className="absolute top-3 left-4 text-[10px] font-mono text-slate-400 tracking-widest uppercase">
-                [KINETIC_CORE // MESH_01]
-              </div>
-              <div className="absolute bottom-3 right-4 text-[10px] font-mono text-amber-600 tracking-widest uppercase font-semibold">
-                INTERACTIVE · 3D ORBIT
-              </div>
-              <span className="absolute top-2 right-2 text-slate-300 text-xs font-mono">+</span>
-              <span className="absolute bottom-2 left-2 text-slate-300 text-xs font-mono">+</span>
-            </div>
-
-            {/* Canvas 3D */}
+          {/* Columna Derecha: Escenario 3D Three.js integrado sin cajas ni bordes */}
+          <div className="lg:col-span-7 relative w-full h-[460px] sm:h-[520px] lg:h-[600px] flex items-center justify-center pointer-events-auto">
             <MakerLabHeroCanvas />
           </div>
         </div>
 
-        {/* HUD Ticker inferior con datos reales */}
+        {/* 5. MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
         <div
           ref={hudRef}
-          className="w-full bg-white/95 border-t border-slate-200 py-3 px-4 sm:px-8 backdrop-blur-md shadow-sm"
+          className="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 z-20"
         >
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-600">
-            <div className="flex items-center gap-6">
-              <span className="text-puma-dark font-bold flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-puma-gold" />
-                TALLER EN LÍNEA:
-              </span>
-              <span className="text-slate-700 font-medium">
-                <strong className="text-puma-dark">{stats?.totalResources || 46}</strong> Recursos Verificados
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-slate-700 font-medium">
-                <strong className="text-puma-dark">{stats?.totalProjects || 30}</strong> Proyectos Paso a Paso
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-slate-700 font-medium">
-                <strong className="text-puma-dark">{stats?.categoriesCount || 11}</strong> Áreas Maker
-              </span>
+          <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
+            {/* 46 Recursos */}
+            <div className="flex items-center gap-3">
+              <FlaskConical className="w-5 h-5 text-puma-gold" />
+              <div className="text-left">
+                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                  {stats?.totalResources || 46}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">Recursos</span>
+              </div>
             </div>
-            <div className="flex items-center gap-4 text-[11px] font-semibold text-puma-navy">
-              <span>UNAM · PROGRAMA PC PUMA</span>
-              <span className="text-puma-gold">[2026 // OPEN HARDWARE]</span>
+
+            <div className="h-6 w-px bg-slate-200" />
+
+            {/* 30 Proyectos */}
+            <div className="flex items-center gap-3">
+              <Layers className="w-5 h-5 text-puma-gold" />
+              <div className="text-left">
+                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                  {stats?.totalProjects || 30}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">Proyectos</span>
+              </div>
+            </div>
+
+            <div className="h-6 w-px bg-slate-200" />
+
+            {/* 11 Áreas */}
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-5 h-5 text-puma-gold" />
+              <div className="text-left">
+                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                  {stats?.categoriesCount || 11}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">Áreas</span>
+              </div>
+            </div>
+
+            <div className="h-6 w-px bg-slate-200" />
+
+            {/* +1,200 Miembros */}
+            <div className="flex items-center gap-3">
+              <Users className="w-5 h-5 text-puma-gold" />
+              <div className="text-left">
+                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                  +1,200
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">Miembros</span>
+              </div>
             </div>
           </div>
         </div>

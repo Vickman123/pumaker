@@ -6,7 +6,6 @@ export const MakerLabHeroCanvas: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
   const [isLoadingModel, setIsLoadingModel] = useState<boolean>(true);
-  const [isInteracting, setIsInteracting] = useState<boolean>(false);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -28,15 +27,16 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let isVisible = true;
     let animationFrameId: number;
 
-    // 1. Scene, Camera, Renderer (Luminoso, limpio y transparente)
+    // 1. Scene, Camera, Renderer (Luminoso, limpio, sin paneles ni bordes)
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xf8fafc, 0.03);
+    scene.fog = new THREE.Fog(0xf9fafb, 7, 22);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 650;
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 7.2);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.65, 7.6);
+    camera.lookAt(0, -0.15, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
@@ -47,36 +47,113 @@ export const MakerLabHeroCanvas: React.FC = () => {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // 2. Studio Lighting (Dorado, Blanco y Azul Marino)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 2.4);
+    // 2. Iluminación de estudio fotográfico premium
+    const ambientLight = new THREE.AmbientLight(0xffffff, 2.2);
     scene.add(ambientLight);
 
-    // Luz Principal Dorada Cálida
-    const goldKeyLight = new THREE.DirectionalLight(0xf5b82e, 3.5);
-    goldKeyLight.position.set(5, 7, 6);
+    // Luz principal dorada cálida
+    const goldKeyLight = new THREE.DirectionalLight(0xf5b82e, 3.8);
+    goldKeyLight.position.set(4.5, 6.5, 5.5);
     goldKeyLight.castShadow = true;
+    goldKeyLight.shadow.mapSize.width = 1024;
+    goldKeyLight.shadow.mapSize.height = 1024;
     scene.add(goldKeyLight);
 
-    // Luz de Relleno Azul Marino Institucional
-    const navyFillLight = new THREE.PointLight(0x142943, 3.0, 15);
-    navyFillLight.position.set(-5, -2, 4);
-    scene.add(navyFillLight);
+    // Luz de relleno blanca pura
+    const fillLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    fillLight.position.set(-5, 4, 3);
+    scene.add(fillLight);
 
-    // Luz Cenital Blanca
-    const rimLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    rimLight.position.set(0, 7, -5);
-    scene.add(rimLight);
+    // Luz cenital suave
+    const topLight = new THREE.DirectionalLight(0xfffaed, 2.0);
+    topLight.position.set(0, 8, 1);
+    scene.add(topLight);
 
-    // Luz Inferior Amarilla Suave
-    const bottomLight = new THREE.PointLight(0xd6a63b, 1.8, 8);
-    bottomLight.position.set(0, -3, 2);
-    scene.add(bottomLight);
+    // Resplandor dorado debajo de la plataforma circular (Halo del podio)
+    const podioGlow = new THREE.PointLight(0xf5b82e, 4.5, 5.5);
+    podioGlow.position.set(0, -1.05, 0);
+    scene.add(podioGlow);
 
-    // 3. Model Parent Group
+    // 3. Plataforma circular (Podio Maker de estudio)
+    const platformGroup = new THREE.Group();
+    scene.add(platformGroup);
+
+    // Cilindro del podio
+    const platformGeo = new THREE.CylinderGeometry(2.35, 2.4, 0.22, 64);
+    const platformMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.25,
+      metalness: 0.1,
+    });
+    const platformMesh = new THREE.Mesh(platformGeo, platformMat);
+    platformMesh.position.set(0, -0.95, 0);
+    platformMesh.receiveShadow = true;
+    platformGroup.add(platformMesh);
+
+    // Aro dorado perimetral brillante en la base del podio
+    const ringGeo = new THREE.CylinderGeometry(2.38, 2.42, 0.05, 64);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xf5b82e,
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.set(0, -1.06, 0);
+    platformGroup.add(ringMesh);
+
+    // Anillo exterior de luz en el suelo
+    const floorHaloGeo = new THREE.RingGeometry(2.42, 2.85, 64);
+    const floorHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xffd15c,
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide
+    });
+    const floorHaloMesh = new THREE.Mesh(floorHaloGeo, floorHaloMat);
+    floorHaloMesh.rotation.x = -Math.PI / 2;
+    floorHaloMesh.position.set(0, -1.08, 0);
+    platformGroup.add(floorHaloMesh);
+
+    // 4. Arco ambiental curvo dorado en el fondo
+    const archPoints: THREE.Vector3[] = [];
+    const archSegments = 50;
+    const archRadiusX = 4.3;
+    const archRadiusY = 2.7;
+    for (let i = 0; i <= archSegments; i++) {
+      const theta = (i / archSegments) * Math.PI;
+      const x = Math.cos(theta) * archRadiusX;
+      const y = -0.9 + Math.sin(theta) * archRadiusY;
+      const z = -1.2 - Math.sin(theta) * 0.6;
+      archPoints.push(new THREE.Vector3(x, y, z));
+    }
+    const archCurve = new THREE.CatmullRomCurve3(archPoints);
+    const archGeo = new THREE.TubeGeometry(archCurve, 50, 0.024, 12, false);
+    const archMat = new THREE.MeshBasicMaterial({ color: 0xfcd34d });
+    const archMesh = new THREE.Mesh(archGeo, archMat);
+    scene.add(archMesh);
+
+    // Segundo arco sutil más amplio y difuso
+    const outerArchPoints: THREE.Vector3[] = [];
+    for (let i = 0; i <= archSegments; i++) {
+      const theta = (i / archSegments) * Math.PI;
+      const x = Math.cos(theta) * (archRadiusX * 1.25);
+      const y = -0.9 + Math.sin(theta) * (archRadiusY * 1.2);
+      const z = -2.2 - Math.sin(theta) * 0.8;
+      outerArchPoints.push(new THREE.Vector3(x, y, z));
+    }
+    const outerArchCurve = new THREE.CatmullRomCurve3(outerArchPoints);
+    const outerArchGeo = new THREE.TubeGeometry(outerArchCurve, 50, 0.016, 12, false);
+    const outerArchMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.5 });
+    const outerArchMesh = new THREE.Mesh(outerArchGeo, outerArchMat);
+    scene.add(outerArchMesh);
+
+    // 5. Cuadrícula de suelo con perspectiva integrada
+    const gridHelper = new THREE.GridHelper(26, 32, 0xd2d7e0, 0xe7ebf1);
+    gridHelper.position.set(0, -1.09, 0);
+    scene.add(gridHelper);
+
+    // 6. Grupo y Carga del modelo 3D (PUMAKER Emblem)
     const modelGroup = new THREE.Group();
     scene.add(modelGroup);
 
-    // 4. Load GLB Model (PUMAKER Emblem)
     const loader = new GLTFLoader();
     const baseUrl = (import.meta as any).env?.BASE_URL || '/';
     const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -87,21 +164,22 @@ export const MakerLabHeroCanvas: React.FC = () => {
       (gltf) => {
         const root = gltf.scene;
 
-        // Auto calcular bounding box, escala y centrado
+        // Auto calcular bounding box, escala y centrado para reposar perfectamente en el podio
         const bbox = new THREE.Box3().setFromObject(root);
         const center = new THREE.Vector3();
         bbox.getCenter(center);
         const size = new THREE.Vector3();
         bbox.getSize(size);
         const maxAxis = Math.max(size.x, size.y, size.z);
-        const targetScale = 3.8 / (maxAxis || 1);
+        const targetScale = 3.6 / (maxAxis || 1);
 
         root.scale.set(targetScale, targetScale, targetScale);
         root.position.x = -center.x * targetScale;
-        root.position.y = -center.y * targetScale;
+        // Ajustar altura para que descanse elegantemente sobre la plataforma
+        root.position.y = -center.y * targetScale + 0.15;
         root.position.z = -center.z * targetScale;
 
-        // Mejorar materiales para el fondo blanco/claro
+        // Optimizar materiales con acabado metálico / brillo sutil de alta calidad
         root.traverse((node) => {
           if ((node as THREE.Mesh).isMesh) {
             const mesh = node as THREE.Mesh;
@@ -127,32 +205,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       }
     );
 
-    // 5. Partículas sutiles doradas y azules
-    const particleCount = 120;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.random() - 0.5) * 12;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 7;
-      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 8;
-    }
-
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xd6a63b,
-      size: 0.035,
-      transparent: true,
-      opacity: 0.6
-    });
-    const particleSystem = new THREE.Points(particleGeo, particleMat);
-    scene.add(particleSystem);
-
-    // Cuadrícula Técnica en Gris Claro y Dorado
-    const gridHelper = new THREE.GridHelper(16, 20, 0xd6a63b, 0xcbd5e1);
-    gridHelper.position.y = -2.3;
-    scene.add(gridHelper);
-
-    // 6. Control interactivo de arrastre (Click and Drag en X e Y)
+    // 7. Control de arrastre táctil / mouse (Giro 360° en X e Y solo al dar clic)
     let isDragging = false;
     let prevPointerX = 0;
     let prevPointerY = 0;
@@ -160,13 +213,11 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let currentRotY = 0;
     let targetRotX = 0;
     let targetRotY = 0;
-    let autoRotationSpeed = 0.16;
+    const autoRotationSpeed = 0.18;
 
     const onPointerDown = (e: PointerEvent) => {
-      // Solo botón principal del mouse o toque
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDragging = true;
-      setIsInteracting(true);
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
       container.setPointerCapture?.(e.pointerId);
@@ -177,13 +228,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
       const deltaX = e.clientX - prevPointerX;
       const deltaY = e.clientY - prevPointerY;
 
-      // Sensibilidad suave y precisa de rotación en ambos ejes
       const sensitivity = 0.0075;
       targetRotY += deltaX * sensitivity;
       targetRotX += deltaY * sensitivity;
 
-      // Limitar la inclinación vertical (arriba y abajo) para una experiencia ergonómica
-      const maxPitch = Math.PI * 0.44;
+      // Limitar inclinación vertical (arriba y abajo) para ergonomía de vista
+      const maxPitch = Math.PI * 0.42;
       targetRotX = Math.max(-maxPitch, Math.min(maxPitch, targetRotX));
 
       prevPointerX = e.clientX;
@@ -193,11 +243,10 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const onPointerUp = (e: PointerEvent) => {
       if (isDragging) {
         isDragging = false;
-        setIsInteracting(false);
         try {
           container.releasePointerCapture?.(e.pointerId);
         } catch {
-          // ignore if already released
+          // ignore
         }
       }
     };
@@ -207,7 +256,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
 
-    // 7. Viewport Visibility Observer (Pausar animación fuera de pantalla)
+    // 8. Visibility Observer
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
@@ -216,7 +265,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     );
     observer.observe(container);
 
-    // 8. Resize Handler
+    // 9. Resize Handler
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -228,7 +277,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     window.addEventListener('resize', handleResize);
 
-    // 9. Bucle de Animación con Damping e inercia táctil
+    // 10. Bucle de Animación continuo y suave
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -238,20 +287,17 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
       const delta = Math.min(clock.getDelta(), 0.1);
 
-      // Si el usuario no está arrastrando activamente, rota suavemente sobre el eje Y
+      // Rotación continua lenta cuando no se está arrastrando
       if (!isDragging) {
         targetRotY += autoRotationSpeed * delta;
       }
 
-      // Interpolación suave (damping / inercia de arrastre)
+      // Amortiguación fluida (damping)
       currentRotX += (targetRotX - currentRotX) * 0.12;
       currentRotY += (targetRotY - currentRotY) * 0.12;
 
       modelGroup.rotation.x = currentRotX;
       modelGroup.rotation.y = currentRotY;
-
-      // Partículas flotando suavemente
-      particleSystem.rotation.y += delta * 0.04;
 
       renderer.render(scene, camera);
     };
@@ -268,8 +314,16 @@ export const MakerLabHeroCanvas: React.FC = () => {
       observer.disconnect();
       cancelAnimationFrame(animationFrameId);
 
-      particleGeo.dispose();
-      particleMat.dispose();
+      platformGeo.dispose();
+      platformMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      floorHaloGeo.dispose();
+      floorHaloMat.dispose();
+      archGeo.dispose();
+      archMat.dispose();
+      outerArchGeo.dispose();
+      outerArchMat.dispose();
       gridHelper.dispose();
 
       if (container.contains(renderer.domElement)) {
@@ -281,9 +335,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
   if (!hasWebGL) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-8 bg-slate-50 relative overflow-hidden">
+      <div className="w-full h-full flex items-center justify-center p-8 bg-transparent relative overflow-hidden">
         <div className="w-64 h-64 rounded-full border border-puma-gold/40 border-dashed animate-spin [animation-duration:25s] flex items-center justify-center">
-          <span className="font-mono text-xs text-puma-dark font-bold uppercase tracking-widest">
+          <span className="font-mono text-xs text-slate-800 font-bold uppercase tracking-widest">
             PUMAKER 3D
           </span>
         </div>
@@ -295,29 +349,20 @@ export const MakerLabHeroCanvas: React.FC = () => {
     <div className="w-full h-full relative select-none">
       {isLoadingModel && (
         <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-          <div className="flex flex-col items-center gap-2 bg-white/90 px-4 py-2.5 rounded-xl border border-puma-gold/30 shadow-sm backdrop-blur-sm">
-            <div className="w-5 h-5 border-2 border-puma-gold border-t-transparent rounded-full animate-spin" />
-            <span className="text-[11px] font-mono text-puma-dark uppercase tracking-wider font-semibold">
-              Cargando Modelo 3D...
+          <div className="flex flex-col items-center gap-2 bg-white/80 px-4 py-2 rounded-full border border-slate-200/80 shadow-sm backdrop-blur-sm">
+            <div className="w-4 h-4 border-2 border-puma-gold border-t-transparent rounded-full animate-spin" />
+            <span className="text-[11px] font-mono text-slate-700 tracking-wider font-semibold">
+              Cargando 3D...
             </span>
           </div>
         </div>
       )}
 
-      {/* Indicador interactivo para el usuario */}
-      <div className="absolute bottom-4 left-4 z-10 pointer-events-none transition-opacity duration-300">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-200/90 shadow-sm backdrop-blur-sm text-[10px] font-mono text-puma-dark">
-          <span className={`w-2 h-2 rounded-full ${isInteracting ? 'bg-amber-500 scale-125' : 'bg-emerald-500'} transition-all`} />
-          <span className="font-medium">
-            {isInteracting ? 'Explorando 3D...' : 'Arrastra para rotar 360° (arriba / abajo / lados)'}
-          </span>
-        </div>
-      </div>
-
+      {/* Canvas 3D completamente integrado, limpio, sin bordes ni paneles superfluos */}
       <div
         ref={mountRef}
-        className="w-full h-full min-h-[480px] lg:min-h-[640px] relative pointer-events-auto cursor-grab active:cursor-grabbing touch-none"
-        aria-label="Modelo 3D interactivo del emblema PUMAKER - Clic y arrastra para rotar"
+        className="w-full h-full min-h-[460px] lg:min-h-[580px] relative pointer-events-auto cursor-grab active:cursor-grabbing touch-none"
+        aria-label="Modelo 3D interactivo PUMAKER"
         role="img"
       />
     </div>
