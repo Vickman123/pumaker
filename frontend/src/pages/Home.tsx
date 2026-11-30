@@ -369,174 +369,249 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. ÁREAS MAKER — EXPLORACIÓN ASIMÉTRICA EDITORIAL */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 bg-white">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      {/* 2. ÁREAS MAKER — ECOSISTEMA DE FABRICACIÓN & CREACIÓN */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 bg-white">
+        {/* Encabezado Editorial con indicador dorado y descripción */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-slate-200/80">
           <div>
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5 mb-1">
-              <Layers className="w-3.5 h-3.5 text-puma-gold" />
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D9A027] flex items-center gap-1.5 mb-1.5">
+              <Layers className="w-4 h-4 text-[#D9A027]" />
               <span>01. Nodos de Conocimiento Maker</span>
             </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-puma-dark uppercase lab-reveal-title">
+            <h2 className="text-2xl sm:text-4xl font-black text-[#1E2530] tracking-tight uppercase lab-reveal-title">
               Áreas de Fabricación & Creación
             </h2>
+            <div className="w-14 h-1.5 bg-[#E2A626] rounded-full mt-2.5" />
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md">
-            Espacios especializados de diseño, programación, corte, electrónica y manufactura aditiva sin requisitos previos.
-          </p>
+
+          <div className="flex items-center gap-6">
+            <div className="hidden lg:block w-px h-12 bg-slate-200" />
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md leading-relaxed">
+              Espacios especializados de diseño, fabricación, tecnología, medios y experimentación para convertir ideas en proyectos reales.
+            </p>
+          </div>
         </div>
 
-        {/* Bento Grid Asimétrico */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {/* Card Principal 1: Impresión 3D (Col 7) */}
+        {/* Fila 1: 2 Tarjetas Grandes (Fabricación 3D + Corte Láser) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Card 1: Fabricación e Impresión 3D */}
           <Link
             to="/aprende/impresion-3d"
-            className="md:col-span-7 group relative rounded-2xl border border-slate-200 bg-white overflow-hidden p-6 sm:p-8 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md min-h-[320px]"
+            className="group relative rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 flex flex-col justify-between hover:border-[#E2A626] transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_-5px_rgba(226,166,38,0.12)] min-h-[340px] overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-amber-50 via-transparent to-transparent pointer-events-none" />
-            <div className="space-y-3 relative z-10">
-              <div className="flex items-center justify-between">
-                <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-                  <Box className="w-5 h-5 text-amber-600" />
-                </span>
-                <span className="text-[11px] font-mono text-slate-400 tracking-wider uppercase font-semibold">
-                  [AREA_01 // FDM · SLA · PARAMÉTRICO]
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-grow">
+              <div className="sm:col-span-7 space-y-3 z-10">
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                    <Box className="w-5 h-5 text-[#E2A626]" />
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-400 tracking-wider uppercase font-semibold">
+                    [AREA_01 // FDM · SLA · PARAMÉTRICO]
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#1E2530] group-hover:text-[#E2A626] transition-colors leading-snug">
+                  Fabricación e Impresión 3D
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                  Modelado 3D, diseño CAD, prototipado, impresión 3D y fabricación de piezas.
+                </p>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-puma-dark group-hover:text-amber-600 transition-colors">
-                Impresión 3D & Fabricación Aditiva
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-lg leading-relaxed">
-                De la idea a la pieza física. Modelado en OpenSCAD y FreeCAD, laminación G-code sin soportes, cálculo de tolerancias y mantenimiento de impresoras.
-              </p>
+
+              <div className="sm:col-span-5 flex items-center justify-center py-2 sm:py-0 relative">
+                <img
+                  src={getAssetUrl('images/areas/maker-3d-printing.webp')}
+                  alt="Fabricación e Impresión 3D"
+                  className="w-full max-h-[190px] sm:max-h-[220px] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+                  loading="lazy"
+                />
+              </div>
             </div>
 
-            <div className="pt-6 flex items-center justify-between border-t border-slate-100 relative z-10 text-xs">
-              <span className="text-slate-500 font-mono">6 Proyectos Guiados · OpenSCAD · Cura</span>
-              <span className="font-bold text-puma-dark group-hover:text-amber-600 flex items-center gap-1 group-hover:translate-x-1 transition-all">
-                Entrar al Taller <ArrowRight className="w-4 h-4 text-puma-gold" />
+            <div className="pt-5 mt-4 flex items-center justify-between border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium font-mono text-[11px] sm:text-xs">
+                <Layers className="w-4 h-4 text-[#E2A626]" />
+                <span>6 Proyectos · OpenSCAD · Cura</span>
+              </div>
+              <span className="bg-[#E2A626] group-hover:bg-[#d5981d] text-[#1E2530] font-black text-xs px-5 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm group-hover:shadow transition-all">
+                <span>Entrar al Taller</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </div>
           </Link>
 
-          {/* Card Principal 2: Corte Láser (Col 5) */}
+          {/* Card 2: Corte y Grabado Láser */}
           <Link
             to="/aprende/corte-laser"
-            className="md:col-span-5 group relative rounded-2xl border border-slate-200 bg-white overflow-hidden p-6 sm:p-8 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md min-h-[320px]"
+            className="group relative rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 flex flex-col justify-between hover:border-[#E2A626] transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_-5px_rgba(226,166,38,0.12)] min-h-[340px] overflow-hidden"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-blue-50 via-transparent to-transparent pointer-events-none" />
-            <div className="space-y-3 relative z-10">
-              <div className="flex items-center justify-between">
-                <span className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center">
-                  <Flame className="w-5 h-5 text-puma-navy" />
-                </span>
-                <span className="text-[11px] font-mono text-slate-400 tracking-wider uppercase font-semibold">
-                  [AREA_02 // CNC · KERF]
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-grow">
+              <div className="sm:col-span-7 space-y-3 z-10">
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                    <Flame className="w-5 h-5 text-[#E2A626]" />
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-400 tracking-wider uppercase font-semibold">
+                    [AREA_02 // CNC · LÁSER · KERF]
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#1E2530] group-hover:text-[#E2A626] transition-colors leading-snug">
+                  Corte y Grabado Láser
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                  Diseño vectorial, corte de materiales, grabado y fabricación de piezas personalizadas.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-puma-dark group-hover:text-puma-navy transition-colors">
-                Corte y Grabado Láser
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Diseño vectorial con Inkscape, uniones dentadas sin pegamento compensando la sangría (*kerf*) y grabado de acrílico y madera.
-              </p>
+
+              <div className="sm:col-span-5 flex items-center justify-center py-2 sm:py-0 relative">
+                <img
+                  src={getAssetUrl('images/areas/maker-laser-cutting.webp')}
+                  alt="Corte y Grabado Láser"
+                  className="w-full max-h-[190px] sm:max-h-[220px] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+                  loading="lazy"
+                />
+              </div>
             </div>
 
-            <div className="pt-6 flex items-center justify-between border-t border-slate-100 relative z-10 text-xs">
-              <span className="text-slate-500 font-mono">6 Proyectos · SVG · Boxes.py</span>
-              <span className="font-bold text-puma-navy group-hover:text-puma-dark flex items-center gap-1 group-hover:translate-x-1 transition-all">
-                Explorar <ArrowRight className="w-4 h-4 text-puma-gold" />
+            <div className="pt-5 mt-4 flex items-center justify-between border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium font-mono text-[11px] sm:text-xs">
+                <Layers className="w-4 h-4 text-[#E2A626]" />
+                <span>6 Proyectos · SVG · Boxes.py</span>
+              </div>
+              <span className="bg-white hover:bg-slate-50 text-[#1E2530] border border-slate-200 group-hover:border-[#E2A626] font-black text-xs px-5 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all">
+                <span>Explorar</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#E2A626]" />
               </span>
             </div>
           </Link>
+        </div>
 
-          {/* Card 3: Electrónica (Col 4) */}
-          <Link
-            to="/aprende/electronica"
-            className="md:col-span-4 group relative rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md"
-          >
-            <div className="space-y-3">
-              <span className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
-                <Cpu className="w-4 h-4 text-puma-navy" />
-              </span>
-              <h3 className="text-lg font-bold text-puma-dark group-hover:text-puma-navy transition-colors">
-                Electrónica & Microcontroladores
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Circuitos, sensores, protoboard, Arduino y ESP32 con IoT y telemetría.
-              </p>
-            </div>
-            <div className="pt-4 flex items-center justify-between text-xs font-mono text-slate-500 border-t border-slate-100">
-              <span className="font-medium text-puma-navy">6 Proyectos</span>
-              <ChevronRight className="w-4 h-4 text-puma-gold group-hover:translate-x-1 transition-transform" />
-            </div>
-          </Link>
-
-          {/* Card 4: Robótica (Col 4) */}
+        {/* Fila 2: 2 Tarjetas Medianas (Robótica & Electrónica + Medios & Creación) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Card 3: Robótica & Electrónica */}
           <Link
             to="/aprende/robotica"
-            className="md:col-span-4 group relative rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md"
+            className="group relative rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 flex flex-col justify-between hover:border-[#E2A626] transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_-5px_rgba(226,166,38,0.12)] min-h-[260px] overflow-hidden"
           >
-            <div className="space-y-3">
-              <span className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-emerald-700" />
-              </span>
-              <h3 className="text-lg font-bold text-puma-dark group-hover:text-emerald-700 transition-colors">
-                Robótica & Mecatrónica
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Seguidores de línea, brazos robóticos 4-DOF, rovers y robots sumo autónomos.
-              </p>
-            </div>
-            <div className="pt-4 flex items-center justify-between text-xs font-mono text-slate-500 border-t border-slate-100">
-              <span className="font-medium text-emerald-800">5 Proyectos</span>
-              <ChevronRight className="w-4 h-4 text-puma-gold group-hover:translate-x-1 transition-transform" />
-            </div>
-          </Link>
-
-          {/* Card 5: Inteligencia Artificial & XR (Col 4) */}
-          <Link
-            to="/aprende/inteligencia-artificial"
-            className="md:col-span-4 group relative rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md"
-          >
-            <div className="space-y-3">
-              <span className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-amber-600" />
-              </span>
-              <h3 className="text-lg font-bold text-puma-dark group-hover:text-amber-600 transition-colors">
-                Inteligencia Artificial & XR
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Modelos de visión artificial con TensorFlow.js, WebXR y gemelos digitales con Three.js.
-              </p>
-            </div>
-            <div className="pt-4 flex items-center justify-between text-xs font-mono text-slate-500 border-t border-slate-100">
-              <span className="font-medium text-amber-800">3 Proyectos Web</span>
-              <ChevronRight className="w-4 h-4 text-puma-gold group-hover:translate-x-1 transition-transform" />
-            </div>
-          </Link>
-
-          {/* Mini-Tiles para las Áreas Restantes */}
-          <div className="md:col-span-12 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            {[
-              { title: 'Audiovisual', slug: 'audiovisual', icon: <VideoIcon className="w-4 h-4" /> },
-              { title: 'Diseño Digital', slug: 'diseno-digital', icon: <Palette className="w-4 h-4" /> },
-              { title: 'Cultura DIY & Reparación', slug: 'sustentabilidad-diy', icon: <Recycle className="w-4 h-4" /> },
-              { title: 'Ciencia Ciudadana', slug: 'ciencia-experimentacion', icon: <FlaskConical className="w-4 h-4" /> }
-            ].map((m, idx) => (
-              <Link
-                key={idx}
-                to={`/aprende/${m.slug}`}
-                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-puma-gold flex items-center justify-between text-xs text-slate-700 hover:text-puma-dark transition-all shadow-sm"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="text-puma-gold">{m.icon}</span>
-                  <span className="font-semibold">{m.title}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-grow">
+              <div className="sm:col-span-7 space-y-2.5 z-10">
+                <span className="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                  <Cpu className="w-4 h-4 text-[#E2A626]" />
                 </span>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-puma-gold" />
-              </Link>
-            ))}
-          </div>
+                <h3 className="text-lg sm:text-xl font-black text-[#1E2530] group-hover:text-[#E2A626] transition-colors leading-snug">
+                  Robótica & Electrónica
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                  Circuitos, microcontroladores, sensores, IoT, automatización, robótica y mecatrónica.
+                </p>
+              </div>
+
+              <div className="sm:col-span-5 flex items-center justify-center py-2 sm:py-0 relative">
+                <img
+                  src={getAssetUrl('images/areas/maker-robotics-electronics.webp')}
+                  alt="Robótica & Electrónica"
+                  className="w-full max-h-[140px] sm:max-h-[160px] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
+            <div className="pt-4 mt-3 flex items-center justify-between border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium font-mono text-[11px] sm:text-xs">
+                <Layers className="w-4 h-4 text-[#E2A626]" />
+                <span>10 Proyectos</span>
+              </div>
+              <span className="w-8 h-8 rounded-full border border-slate-200 group-hover:border-[#E2A626] text-slate-400 group-hover:text-[#E2A626] flex items-center justify-center group-hover:translate-x-0.5 transition-all">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Card 4: Medios & Creación de Contenido */}
+          <Link
+            to="/aprende/audiovisual"
+            className="group relative rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 flex flex-col justify-between hover:border-[#E2A626] transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_-5px_rgba(226,166,38,0.12)] min-h-[260px] overflow-hidden"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center flex-grow">
+              <div className="sm:col-span-7 space-y-2.5 z-10">
+                <span className="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                  <VideoIcon className="w-4 h-4 text-[#E2A626]" />
+                </span>
+                <h3 className="text-lg sm:text-xl font-black text-[#1E2530] group-hover:text-[#E2A626] transition-colors leading-snug">
+                  Medios & Creación de Contenido
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                  Fotografía, video, edición, audio, podcast, streaming y producción digital.
+                </p>
+              </div>
+
+              <div className="sm:col-span-5 flex items-center justify-center py-2 sm:py-0 relative">
+                <img
+                  src={getAssetUrl('images/areas/maker-media-creation.webp')}
+                  alt="Medios & Creación de Contenido"
+                  className="w-full max-h-[140px] sm:max-h-[160px] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
+            <div className="pt-4 mt-3 flex items-center justify-between border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-2 text-slate-500 font-medium font-mono text-[11px] sm:text-xs">
+                <Layers className="w-4 h-4 text-[#E2A626]" />
+                <span>8 Proyectos</span>
+              </div>
+              <span className="w-8 h-8 rounded-full border border-slate-200 group-hover:border-[#E2A626] text-slate-400 group-hover:text-[#E2A626] flex items-center justify-center group-hover:translate-x-0.5 transition-all">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Fila 3: 3 Botones Compactos Horizontales (Diseño Digital + Cultura DIY + Ciencia Ciudadana) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <Link
+            to="/aprende/diseno-digital"
+            className="group p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-[#E2A626] flex items-center justify-between transition-all duration-300 shadow-sm hover:shadow-md"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                <Palette className="w-5 h-5 text-[#E2A626]" />
+              </span>
+              <span className="font-bold text-sm sm:text-base text-[#1E2530] group-hover:text-[#E2A626] transition-colors">
+                Diseño Digital
+              </span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#E2A626] group-hover:translate-x-1 transition-all" />
+          </Link>
+
+          <Link
+            to="/aprende/sustentabilidad-diy"
+            className="group p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-[#E2A626] flex items-center justify-between transition-all duration-300 shadow-sm hover:shadow-md"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                <Wrench className="w-5 h-5 text-[#E2A626]" />
+              </span>
+              <span className="font-bold text-sm sm:text-base text-[#1E2530] group-hover:text-[#E2A626] transition-colors">
+                Cultura DIY & Reparación
+              </span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#E2A626] group-hover:translate-x-1 transition-all" />
+          </Link>
+
+          <Link
+            to="/aprende/ciencia-experimentacion"
+            className="group p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-[#E2A626] flex items-center justify-between transition-all duration-300 shadow-sm hover:shadow-md"
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-[#E2A626] shadow-sm">
+                <FlaskConical className="w-5 h-5 text-[#E2A626]" />
+              </span>
+              <span className="font-bold text-sm sm:text-base text-[#1E2530] group-hover:text-[#E2A626] transition-colors">
+                Ciencia Ciudadana
+              </span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#E2A626] group-hover:translate-x-1 transition-all" />
+          </Link>
         </div>
       </section>
 
