@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { Project, ProjectDetailedStep, ProjectMaterialItem, ProjectVideoItem } from '../types';
+import { getAssetUrl } from '../utils/assetUrl';
 import {
   ArrowLeft,
   Clock,
@@ -332,7 +333,7 @@ export const ProjectDetail: React.FC = () => {
                           className="w-full h-full object-cover"
                           onError={(e) => {
                             // Fallback thumbnail
-                            (e.target as HTMLImageElement).src = project.imageUrl;
+                            (e.target as HTMLImageElement).src = getAssetUrl(project.imageUrl);
                           }}
                         />
                         <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -396,9 +397,12 @@ export const ProjectDetail: React.FC = () => {
             <div className="space-y-4">
               <div className="relative rounded-2xl overflow-hidden bg-slate-900 max-h-[500px] flex items-center justify-center border border-slate-200 shadow-md">
                 <img
-                  src={selectedImage || project.imageUrl}
+                  src={getAssetUrl(selectedImage || project.imageUrl)}
                   alt={project.title}
                   className="max-h-[500px] w-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = getAssetUrl('images/projects/p1-sello-de-cera-impreso-en-3d-f.jpg');
+                  }}
                 />
               </div>
 
@@ -410,7 +414,7 @@ export const ProjectDetail: React.FC = () => {
                       selectedImage === project.imageUrl ? 'border-puma-gold ring-2 ring-puma-gold/50' : 'border-slate-200 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={project.imageUrl} alt="Principal" className="w-full h-full object-cover" />
+                    <img src={getAssetUrl(project.imageUrl)} alt="Principal" className="w-full h-full object-cover" />
                   </button>
                   {project.gallery.map((img, idx) => (
                     <button
@@ -420,7 +424,7 @@ export const ProjectDetail: React.FC = () => {
                         selectedImage === img ? 'border-puma-gold ring-2 ring-puma-gold/50' : 'border-slate-200 opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={img} alt={`Fase ${idx + 1}`} className="w-full h-full object-cover" />
+                      <img src={getAssetUrl(img)} alt={`Fase ${idx + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -855,9 +859,12 @@ export const ProjectDetail: React.FC = () => {
                   className="bg-white p-4 rounded-2xl border border-slate-200/90 hover:border-puma-gold/80 transition-all flex items-center gap-3.5 shadow-2xs hover:shadow-xs group"
                 >
                   <img
-                    src={r.imageUrl}
+                    src={getAssetUrl(r.imageUrl)}
                     alt={r.title}
                     className="w-16 h-16 object-cover rounded-xl flex-shrink-0 group-hover:scale-105 transition-transform"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = getAssetUrl('images/projects/p1-sello-de-cera-impreso-en-3d-f.jpg');
+                    }}
                   />
                   <div className="min-w-0">
                     <span className="text-[10px] font-bold text-puma-gold uppercase block">

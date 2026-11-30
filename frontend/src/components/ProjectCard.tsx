@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Project } from '../types';
 import { Clock, Wrench, ArrowRight, Video, Sparkles } from 'lucide-react';
+import { getAssetUrl } from '../utils/assetUrl';
 
 interface ProjectCardProps {
   project: Project;
@@ -30,10 +31,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
       {/* Imagen del proyecto */}
       <div className="relative h-52 overflow-hidden bg-slate-100">
         <img
-          src={project.imageUrl}
+          src={getAssetUrl(project.imageUrl)}
           alt={project.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = getAssetUrl('images/projects/p1-sello-de-cera-impreso-en-3d-f.jpg');
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/20"></div>
 

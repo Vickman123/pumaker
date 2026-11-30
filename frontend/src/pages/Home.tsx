@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { PlatformStats, Category, Resource, Project, LearningPath, Video } from '../types';
+import { getAssetUrl } from '../utils/assetUrl';
 import { VideoModal } from '../components/VideoModal';
 import { MakerLabHeroCanvas } from '../components/canvas/MakerLabHeroCanvas';
 import gsap from 'gsap';
@@ -543,9 +544,12 @@ export const Home: React.FC = () => {
             >
               <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
                 <img
-                  src={proj.imageUrl}
+                  src={getAssetUrl(proj.imageUrl)}
                   alt={proj.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = getAssetUrl('images/projects/p1-sello-de-cera-impreso-en-3d-f.jpg');
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
                 <div className="absolute top-3 left-3 flex items-center gap-1.5">
