@@ -11,7 +11,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Test WebGL availability
+    // 1. Verificación de soporte WebGL
     try {
       const canvasTest = document.createElement('canvas');
       const gl = canvasTest.getContext('webgl') || canvasTest.getContext('experimental-webgl');
@@ -27,7 +27,15 @@ export const MakerLabHeroCanvas: React.FC = () => {
     let isVisible = true;
     let animationFrameId: number;
 
-    // 1. Scene, Camera, Renderer (Luminoso, limpio, sin paneles ni bordes)
+    // Detección de preferencia de movimiento reducido (a11y)
+    let prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+    };
+    motionMediaQuery.addEventListener('change', handleMotionChange);
+
+    // 2. Escena, Cámara y Renderizador
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0xf9fafb, 7, 22);
 
@@ -47,11 +55,10 @@ export const MakerLabHeroCanvas: React.FC = () => {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // 2. Iluminación de estudio fotográfico premium
+    // 3. Iluminación de estudio
     const ambientLight = new THREE.AmbientLight(0xffffff, 2.2);
     scene.add(ambientLight);
 
-    // Luz principal dorada cálida
     const goldKeyLight = new THREE.DirectionalLight(0xf5b82e, 3.8);
     goldKeyLight.position.set(4.5, 6.5, 5.5);
     goldKeyLight.castShadow = true;
@@ -59,26 +66,23 @@ export const MakerLabHeroCanvas: React.FC = () => {
     goldKeyLight.shadow.mapSize.height = 1024;
     scene.add(goldKeyLight);
 
-    // Luz de relleno blanca pura
     const fillLight = new THREE.DirectionalLight(0xffffff, 2.0);
     fillLight.position.set(-5, 4, 3);
     scene.add(fillLight);
 
-    // Luz cenital suave
     const topLight = new THREE.DirectionalLight(0xfffaed, 2.0);
     topLight.position.set(0, 8, 1);
     scene.add(topLight);
 
-    // Resplandor dorado debajo de la plataforma circular (Halo del podio)
+    // Resplandor dorado debajo de la plataforma (Halo reactivo)
     const podioGlow = new THREE.PointLight(0xf5b82e, 4.5, 5.5);
     podioGlow.position.set(0, -1.05, 0);
     scene.add(podioGlow);
 
-    // 3. Plataforma circular (Podio Maker de estudio)
+    // 4. Plataforma circular (Podio de estudio)
     const platformGroup = new THREE.Group();
     scene.add(platformGroup);
 
-    // Cilindro del podio
     const platformGeo = new THREE.CylinderGeometry(2.35, 2.4, 0.22, 64);
     const platformMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -90,7 +94,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     platformMesh.receiveShadow = true;
     platformGroup.add(platformMesh);
 
-    // Aro dorado perimetral brillante en la base del podio
+    // Aro dorado reactivo en la base del podio
     const ringGeo = new THREE.CylinderGeometry(2.38, 2.42, 0.05, 64);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xf5b82e,
@@ -112,7 +116,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     floorHaloMesh.position.set(0, -1.08, 0);
     platformGroup.add(floorHaloMesh);
 
-    // 4. Arco ambiental curvo dorado en el fondo
+    // 5. Arcos ambientales dorados
     const archPoints: THREE.Vector3[] = [];
     const archSegments = 50;
     const archRadiusX = 4.3;
@@ -130,7 +134,6 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const archMesh = new THREE.Mesh(archGeo, archMat);
     scene.add(archMesh);
 
-    // Segundo arco sutil más amplio y difuso
     const outerArchPoints: THREE.Vector3[] = [];
     for (let i = 0; i <= archSegments; i++) {
       const theta = (i / archSegments) * Math.PI;
@@ -145,15 +148,21 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const outerArchMesh = new THREE.Mesh(outerArchGeo, outerArchMat);
     scene.add(outerArchMesh);
 
-    // 5. Cuadrícula de suelo con perspectiva integrada
+    // 6. Cuadrícula de suelo con perspectiva integrada
     const gridHelper = new THREE.GridHelper(26, 32, 0xd2d7e0, 0xe7ebf1);
     gridHelper.position.set(0, -1.09, 0);
     scene.add(gridHelper);
 
-    // 6. Grupo y Carga del modelo 3D (PUMAKER Emblem)
-    const modelGroup = new THREE.Group();
-    scene.add(modelGroup);
+    // 7. Jerarquía de Nodos para Animación Limpia
+    // modelParentGroup: Maneja la orientación global y el arrastre/paralaje del mouse
+    const modelParentGroup = new THREE.Group();
+    scene.add(modelParentGroup);
 
+    // modelAnimationGroup: Maneja la flotación idle, rebotes espontáneos y squash & stretch
+    const modelAnimationGroup = new THREE.Group();
+    modelParentGroup.add(modelAnimationGroup);
+
+    // 8. Carga del modelo 3D (PUMAKER Emblem)
     const loader = new GLTFLoader();
     const baseUrl = (import.meta as any).env?.BASE_URL || '/';
     const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -164,7 +173,6 @@ export const MakerLabHeroCanvas: React.FC = () => {
       (gltf) => {
         const root = gltf.scene;
 
-        // Auto calcular bounding box, escala y centrado para reposar perfectamente en el podio
         const bbox = new THREE.Box3().setFromObject(root);
         const center = new THREE.Vector3();
         bbox.getCenter(center);
@@ -175,11 +183,10 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
         root.scale.set(targetScale, targetScale, targetScale);
         root.position.x = -center.x * targetScale;
-        // Ajustar altura para que descanse elegantemente sobre la plataforma
-        root.position.y = -center.y * targetScale + 0.15;
+        // Suspendido elegantemente sobre la plataforma (~0.2 unidades por encima del podio)
+        root.position.y = -center.y * targetScale + 0.18;
         root.position.z = -center.z * targetScale;
 
-        // Optimizar materiales con acabado metálico / brillo sutil de alta calidad
         root.traverse((node) => {
           if ((node as THREE.Mesh).isMesh) {
             const mesh = node as THREE.Mesh;
@@ -195,7 +202,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
           }
         });
 
-        modelGroup.add(root);
+        modelAnimationGroup.add(root);
         setIsLoadingModel(false);
       },
       undefined,
@@ -205,15 +212,44 @@ export const MakerLabHeroCanvas: React.FC = () => {
       }
     );
 
-    // 7. Control de arrastre táctil / mouse (Giro 360° en X e Y solo al dar clic)
+    // 9. Parámetros y Estados de la Animación Idle con Personalidad (Estilo plataformas 3D clásicas)
+    type HopState = 'IDLE' | 'ANTICIPATION' | 'IMPULSE' | 'APEX' | 'FALL' | 'LANDING' | 'RECOVERY';
+
+    let hopState: HopState = 'IDLE';
+    let hopTimer = 0;
+    // Intervalo semi-aleatorio controlado de 6 a 10 segundos
+    let timeUntilNextHop = 6.0 + Math.random() * 4.0;
+    let jumpHeight = 0.28;
+    let apexTiltZ = 0;
+    let apexTiltX = 0;
+
+    let hopOffsetY = 0;
+    let hopScaleX = 1;
+    let hopScaleY = 1;
+    let hopScaleZ = 1;
+    let hopRotX = 0;
+    let hopRotZ = 0;
+
+    // Pulso luminoso de la plataforma
+    let platformPulseTimer = 0;
+    const platformPulseDuration = 0.65; // 650 ms (dentro del rango 500-800 ms)
+
+    // 10. Interactividad de Arrastre Manual y Reacción al Cursor
     let isDragging = false;
     let prevPointerX = 0;
     let prevPointerY = 0;
-    let currentRotX = 0;
-    let currentRotY = 0;
-    let targetRotX = 0;
-    let targetRotY = 0;
-    const autoRotationSpeed = 0.18;
+
+    // Rotación acumulada por arrastre del usuario
+    let userOrbitY = 0;
+    let userOrbitX = 0;
+    let targetUserOrbitY = 0;
+    let targetUserOrbitX = 0;
+
+    // Reacción sutil al cursor cuando no se arrastra
+    let cursorTargetY = 0;
+    let cursorTargetX = 0;
+    let cursorCurrentY = 0;
+    let cursorCurrentX = 0;
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -224,20 +260,35 @@ export const MakerLabHeroCanvas: React.FC = () => {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const deltaX = e.clientX - prevPointerX;
-      const deltaY = e.clientY - prevPointerY;
+      if (isDragging) {
+        const deltaX = e.clientX - prevPointerX;
+        const deltaY = e.clientY - prevPointerY;
 
-      const sensitivity = 0.0075;
-      targetRotY += deltaX * sensitivity;
-      targetRotX += deltaY * sensitivity;
+        const sensitivity = 0.0075;
+        targetUserOrbitY += deltaX * sensitivity;
+        targetUserOrbitX += deltaY * sensitivity;
 
-      // Limitar inclinación vertical (arriba y abajo) para ergonomía de vista
-      const maxPitch = Math.PI * 0.42;
-      targetRotX = Math.max(-maxPitch, Math.min(maxPitch, targetRotX));
+        const maxPitch = Math.PI * 0.42;
+        targetUserOrbitX = Math.max(-maxPitch, Math.min(maxPitch, targetUserOrbitX));
 
-      prevPointerX = e.clientX;
-      prevPointerY = e.clientY;
+        prevPointerX = e.clientX;
+        prevPointerY = e.clientY;
+      } else if (!prefersReducedMotion) {
+        // Reacción sutil y orgánica hacia el cursor
+        const rect = container.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1 a 1
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1 a 1
+
+        cursorTargetY = nx * 0.14; // ~8 grados hacia el cursor
+        cursorTargetX = -ny * 0.09; // ~5 grados inclinación
+      }
+    };
+
+    const onPointerLeave = () => {
+      if (!isDragging) {
+        cursorTargetY = 0;
+        cursorTargetX = 0;
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -252,11 +303,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
     };
 
     container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
 
-    // 8. Visibility Observer
+    // 11. Visibility Observer
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
@@ -265,7 +317,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
     );
     observer.observe(container);
 
-    // 9. Resize Handler
+    // 12. Resize Handler
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -277,7 +329,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     window.addEventListener('resize', handleResize);
 
-    // 10. Bucle de Animación continuo y suave
+    // 13. Bucle de Animación con Delta Time
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -285,28 +337,228 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
       if (!isVisible) return;
 
-      const delta = Math.min(clock.getDelta(), 0.1);
+      const delta = Math.min(clock.getDelta(), 0.08);
+      const time = clock.getElapsedTime();
 
-      // Rotación continua lenta cuando no se está arrastrando
-      if (!isDragging) {
-        targetRotY += autoRotationSpeed * delta;
+      // --- A. FLOTACIÓN BASE Y BALANCEO (Idle con personalidad) ---
+      let floatY = 0;
+      let swayZ = 0;
+      let swayX = 0;
+
+      if (!prefersReducedMotion) {
+        // Flotación continua suave con periodo de ~3.4 segundos y amplitud de ~5-6px (0.065 unidades)
+        const floatFrequency = (2 * Math.PI) / 3.4;
+        floatY = Math.sin(time * floatFrequency) * 0.065;
+
+        // Balanceo orgánico en Z y leve cabeceo en X (~2 a 3 grados)
+        swayZ = Math.sin(time * floatFrequency * 0.8 + 0.4) * 0.04;
+        swayX = Math.cos(time * floatFrequency * 0.6) * 0.03;
+
+        // --- B. MÁQUINA DE ESTADOS DE REBOTES ESPONTÁNEOS ---
+        switch (hopState) {
+          case 'IDLE': {
+            timeUntilNextHop -= delta;
+            hopOffsetY = 0;
+            hopScaleX = 1;
+            hopScaleY = 1;
+            hopScaleZ = 1;
+            hopRotX = 0;
+            hopRotZ = 0;
+
+            if (timeUntilNextHop <= 0) {
+              hopState = 'ANTICIPATION';
+              hopTimer = 0;
+              // Variación orgánica en altura e inclinación
+              jumpHeight = 0.26 + Math.random() * 0.08;
+              apexTiltZ = (Math.random() - 0.5) * 0.06;
+              apexTiltX = (Math.random() - 0.5) * 0.04;
+            }
+            break;
+          }
+
+          case 'ANTICIPATION': {
+            // Anticipación: se hunde ligeramente y se aplasta unos píxeles (duración ~0.20s)
+            hopTimer += delta;
+            const p = Math.min(1, hopTimer / 0.20);
+            const ease = Math.sin(p * Math.PI * 0.5);
+
+            hopOffsetY = -0.045 * ease;
+            hopScaleY = 1.0 - 0.075 * ease;
+            hopScaleX = 1.0 + 0.038 * ease;
+            hopScaleZ = 1.0 + 0.038 * ease;
+
+            if (p >= 1) {
+              hopState = 'IMPULSE';
+              hopTimer = 0;
+            }
+            break;
+          }
+
+          case 'IMPULSE': {
+            // Impulso: sube de forma rápida y elástica con estiramiento vertical (duración ~0.30s)
+            hopTimer += delta;
+            const p = Math.min(1, hopTimer / 0.30);
+            const ease = 1 - Math.pow(1 - p, 2.4);
+
+            hopOffsetY = -0.045 + (jumpHeight + 0.045) * ease;
+
+            const stretch = Math.sin(p * Math.PI);
+            hopScaleY = 1.0 + 0.065 * stretch;
+            hopScaleX = 1.0 - 0.032 * stretch;
+            hopScaleZ = 1.0 - 0.032 * stretch;
+
+            hopRotZ = apexTiltZ * p;
+            hopRotX = apexTiltX * p;
+
+            if (p >= 1) {
+              hopState = 'APEX';
+              hopTimer = 0;
+            }
+            break;
+          }
+
+          case 'APEX': {
+            // Punto máximo: breve suspensión sutil con leve inclinación (duración ~0.08s)
+            hopTimer += delta;
+            hopOffsetY = jumpHeight;
+            hopScaleY = 1.0;
+            hopScaleX = 1.0;
+            hopScaleZ = 1.0;
+            hopRotZ = apexTiltZ;
+            hopRotX = apexTiltX;
+
+            if (hopTimer >= 0.08) {
+              hopState = 'FALL';
+              hopTimer = 0;
+            }
+            break;
+          }
+
+          case 'FALL': {
+            // Descenso: aceleración natural hacia la plataforma (duración ~0.28s)
+            hopTimer += delta;
+            const p = Math.min(1, hopTimer / 0.28);
+            const ease = p * p;
+
+            hopOffsetY = jumpHeight * (1.0 - ease);
+
+            hopScaleY = 1.0 + 0.035 * (1.0 - p);
+            hopScaleX = 1.0 - 0.018 * (1.0 - p);
+            hopScaleZ = 1.0 - 0.018 * (1.0 - p);
+
+            hopRotZ = apexTiltZ * (1.0 - p);
+            hopRotX = apexTiltX * (1.0 - p);
+
+            if (p >= 1) {
+              hopState = 'LANDING';
+              hopTimer = 0;
+              // Activar reacción luminosa del podio
+              platformPulseTimer = platformPulseDuration;
+            }
+            break;
+          }
+
+          case 'LANDING': {
+            // Aterrizaje: pequeño squash visual elástico (duración ~0.14s)
+            hopTimer += delta;
+            const p = Math.min(1, hopTimer / 0.14);
+            const squash = Math.sin(p * Math.PI);
+
+            hopOffsetY = -0.038 * squash;
+            hopScaleY = 1.0 - 0.085 * squash;
+            hopScaleX = 1.0 + 0.042 * squash;
+            hopScaleZ = 1.0 + 0.042 * squash;
+
+            if (p >= 1) {
+              hopState = 'RECOVERY';
+              hopTimer = 0;
+            }
+            break;
+          }
+
+          case 'RECOVERY': {
+            // Recuperación: rebote secundario mínimo (~20% altura) y estabilización suave (duración ~0.30s)
+            hopTimer += delta;
+            const p = Math.min(1, hopTimer / 0.30);
+            const secondaryBounce = Math.sin(p * Math.PI) * 0.04 * (1.0 - p);
+
+            hopOffsetY = secondaryBounce;
+            hopScaleY = 1.0 + secondaryBounce * 0.35;
+            hopScaleX = 1.0 - secondaryBounce * 0.18;
+            hopScaleZ = 1.0 - secondaryBounce * 0.18;
+            hopRotZ = 0;
+            hopRotX = 0;
+
+            if (p >= 1) {
+              hopState = 'IDLE';
+              hopOffsetY = 0;
+              hopScaleX = 1;
+              hopScaleY = 1;
+              hopScaleZ = 1;
+              // Siguiente rebote en intervalo aleatorio controlado entre 6 y 10 segundos
+              timeUntilNextHop = 6.0 + Math.random() * 4.0;
+            }
+            break;
+          }
+        }
+      } else {
+        // En modo movimiento reducido: estático con micro-respiración prácticamente imperceptible
+        floatY = Math.sin(time * 0.8) * 0.008;
       }
 
-      // Amortiguación fluida (damping)
-      currentRotX += (targetRotX - currentRotX) * 0.12;
-      currentRotY += (targetRotY - currentRotY) * 0.12;
+      // --- C. APLICACIÓN DE FÍSICAS A LOS NODOS 3D ---
+      // 1. Grupo interno de animación (Flotación, rebote y deformación elástica)
+      modelAnimationGroup.position.y = floatY + hopOffsetY;
+      modelAnimationGroup.scale.set(hopScaleX, hopScaleY, hopScaleZ);
+      modelAnimationGroup.rotation.z = swayZ + hopRotZ;
+      modelAnimationGroup.rotation.x = swayX + hopRotX;
 
-      modelGroup.rotation.x = currentRotX;
-      modelGroup.rotation.y = currentRotY;
+      // 2. Interpolación del cursor y arrastre del usuario
+      cursorCurrentY += (cursorTargetY - cursorCurrentY) * 0.08;
+      cursorCurrentX += (cursorTargetX - cursorCurrentX) * 0.08;
+
+      userOrbitY += (targetUserOrbitY - userOrbitY) * 0.12;
+      userOrbitX += (targetUserOrbitX - userOrbitX) * 0.12;
+
+      modelParentGroup.rotation.y = userOrbitY + cursorCurrentY;
+      modelParentGroup.rotation.x = userOrbitX + cursorCurrentX;
+
+      // --- D. PULSO LUMINOSO DORADO EN EL PODIO (500–800 ms) ---
+      if (platformPulseTimer > 0) {
+        platformPulseTimer = Math.max(0, platformPulseTimer - delta);
+        const pulseProgress = 1.0 - (platformPulseTimer / platformPulseDuration); // 0 a 1
+        const wave = Math.sin(pulseProgress * Math.PI);
+
+        // Destello dorado brillante en el borde
+        ringMat.color.setRGB(
+          0.96 + 0.04 * wave,
+          0.72 + 0.24 * wave,
+          0.18 + 0.52 * wave
+        );
+
+        // Expansión radial sutil de la luz en el suelo
+        floorHaloMesh.scale.set(1.0 + wave * 0.08, 1.0 + wave * 0.08, 1.0);
+        floorHaloMat.opacity = 0.45 + wave * 0.42;
+
+        // Pulso de intensidad lumínica debajo del podio
+        podioGlow.intensity = 4.5 + wave * 3.5;
+      } else {
+        ringMat.color.setHex(0xf5b82e);
+        floorHaloMesh.scale.set(1.0, 1.0, 1.0);
+        floorHaloMat.opacity = 0.45;
+        podioGlow.intensity = 4.5;
+      }
 
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // Cleanup
+    // Limpieza de eventos y recursos Three.js
     return () => {
+      motionMediaQuery.removeEventListener('change', handleMotionChange);
       container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
@@ -358,7 +610,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
         </div>
       )}
 
-      {/* Canvas 3D completamente integrado, limpio, sin bordes ni paneles superfluos */}
+      {/* Canvas 3D completamente integrado y limpio */}
       <div
         ref={mountRef}
         className="w-full h-full min-h-[460px] lg:min-h-[580px] relative pointer-events-auto cursor-grab active:cursor-grabbing touch-none"
