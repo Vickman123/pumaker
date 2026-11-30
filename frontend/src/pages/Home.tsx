@@ -152,10 +152,10 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-white text-slate-800 selection:bg-puma-gold selection:text-puma-dark min-h-screen">
-      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT FLOTANTE INTERACTIVO + ARCOS ORBITALES + BACKDROP EDITORIAL) */}
+      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT FLOTANTE INTERACTIVO + ARCOS ORBITALES + BACKDROP EDITORIAL COHESIONADO) */}
       <section
         ref={heroRef}
-        className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F7F8FA] via-[#F4F6F9] to-white border-b border-slate-200/60 pt-5 pb-6 select-none"
+        className="relative min-h-[85vh] lg:min-h-[90vh] flex flex-col justify-between items-center overflow-hidden bg-gradient-to-b from-[#F7F8FA] via-[#F4F6F9] to-white border-b border-slate-200/60 pt-3 sm:pt-4 pb-5 sm:pb-6 select-none"
       >
         {/* Atmósfera sutil de profundidad neutra */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[380px] bg-slate-200/25 rounded-full blur-3xl pointer-events-none" />
@@ -171,20 +171,23 @@ export const Home: React.FC = () => {
           <path d="M0,35 Q720,105 1440,35 L1440,120 L0,120 Z" fill="currentColor" />
         </svg>
 
-        {/* 1.A TEXTO SUPERIOR CENTRADO: DIGITAL CREATIVE LAB · UNAM */}
-        <div
-          ref={tagHeaderRef}
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 z-20 flex items-center justify-center pointer-events-none"
-        >
-          <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.24em] text-[#28303D] uppercase">
-            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-r from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
-            <span className="tracking-[0.26em]">DIGITAL CREATIVE LAB · UNAM</span>
-            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-l from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
-          </div>
-        </div>
+        {/* GRUPO PRINCIPAL UNIFICADO: HEADER COHESIONADO + ESCENARIO HERO */}
+        <div className="relative w-full max-w-[96vw] 2xl:max-w-[1520px] mx-auto px-2 sm:px-6 flex flex-col items-center justify-center flex-grow pt-2 sm:pt-3">
 
-        {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
-        <div className="relative w-full max-w-[96vw] 2xl:max-w-[1520px] mx-auto px-2 sm:px-6 flex-grow flex items-center justify-center min-h-[520px] sm:min-h-[600px] lg:min-h-[700px] xl:min-h-[760px]">
+          {/* 1.A TEXTO SUPERIOR CENTRADO: DIGITAL CREATIVE LAB · UNAM (Cercano y cohesionado al Hero) */}
+          <div
+            ref={tagHeaderRef}
+            className="w-full mx-auto px-4 z-20 flex items-center justify-center pointer-events-none mb-1 sm:mb-2"
+          >
+            <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.24em] text-[#28303D] uppercase">
+              <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-r from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
+              <span className="tracking-[0.26em]">DIGITAL CREATIVE LAB · UNAM</span>
+              <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-l from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
+            </div>
+          </div>
+
+          {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
+          <div className="relative w-full flex items-center justify-center min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] xl:min-h-[720px]">
 
           {/* ARCOS ORBITALES DORADOS DE FONDO (Concéntricos, majestuosos, ocupan todo el escenario) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[1] overflow-hidden">
@@ -284,6 +287,7 @@ export const Home: React.FC = () => {
           </div>
 
         </div>
+      </div>
 
         {/* 1.C BOTONES MÓVILES Y TABLETA */}
         <div className="flex lg:hidden flex-wrap items-center justify-center gap-3.5 w-full px-4 pt-1 pb-4 z-20 pointer-events-auto">
