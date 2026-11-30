@@ -5,6 +5,7 @@ import { PlatformStats, Category, Resource, Project, LearningPath, Video } from 
 import { getAssetUrl } from '../utils/assetUrl';
 import { VideoModal } from '../components/VideoModal';
 import { MakerLabHeroCanvas } from '../components/canvas/MakerLabHeroCanvas';
+import { LearningPathsSection } from '../components/learning/LearningPathsSection';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -615,73 +616,8 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. RUTAS DE APRENDIZAJE GUIADAS (BLANCO CON CONTRASTE SUAVE) */}
-      <section className="py-20 bg-slate-50/80 border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-puma-navy flex items-center gap-1.5 mb-1">
-                <Sliders className="w-3.5 h-3.5 text-puma-gold" />
-                <span>02. Progresión Continua</span>
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-puma-dark uppercase lab-reveal-title">
-                Rutas de Aprendizaje Guiadas
-              </h2>
-            </div>
-            <span className="font-mono text-xs text-puma-navy font-semibold bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
-              ZERO → DISCOVER → DESIGN → BUILD → CREATE
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {learningPaths.slice(0, 4).map((lp, idx) => (
-              <div
-                key={lp.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-puma-gold transition-all duration-300 relative group shadow-sm hover:shadow-md"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 uppercase">
-                      Ruta 0{idx + 1}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-500 capitalize">{lp.level}</span>
-                  </div>
-
-                  <div>
-                    <h3 className="font-bold text-base text-puma-dark group-hover:text-amber-600 transition-colors line-clamp-1">
-                      {lp.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
-                      {lp.description}
-                    </p>
-                  </div>
-
-                  {/* Pasos / Hitos */}
-                  <div className="space-y-2 pt-2 border-t border-slate-100">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase block">Hito de la ruta:</span>
-                    <div className="flex items-center gap-1.5 text-xs text-puma-dark font-medium">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="text-[11px] font-mono line-clamp-1">
-                        {lp.steps?.[0]?.finalProject || lp.steps?.[0]?.title || 'Proyecto Integrador'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-mono">{lp.estimatedHours ? `${lp.estimatedHours} horas` : '4 semanas'}</span>
-                  <Link
-                    to="/aprende"
-                    className="font-bold text-puma-navy hover:text-amber-600 flex items-center gap-1 transition-colors"
-                  >
-                    Ver Ruta <ArrowRight className="w-3.5 h-3.5 text-puma-gold" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 3. RUTAS DE APRENDIZAJE GUIADAS — LEARNING LAB PUMAKER */}
+      <LearningPathsSection />
 
       {/* 4. GALERÍA DE PROYECTOS (15 PROYECTOS MAKER) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 bg-white">

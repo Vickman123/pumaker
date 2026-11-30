@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ruta-1",
+    "num": "Ruta 1",
+    "title": "Mi Primer Objeto 3D",
+    "desc": "Aprende los principios del diseño espacial, geometría básica y laminación para imprimir tu primera pieza física.",
+    "meta": {
+      "Prerrequisitos": "ninguno, es el punto de partida",
+      "Orden": "módulos 1 → 4, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-2",
+    "num": "Ruta 2",
+    "title": "Mi Primer Proyecto Electrónico",
+    "desc": "Domina los conceptos de voltaje, corriente y señales digitales controlando circuitos con Arduino.",
+    "meta": {
+      "Prerrequisitos": "ninguno; ayuda haber hecho la Ruta 1 si quieres imprimir una base para tu circuito",
+      "Orden": "módulos 1 → 4, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-3",
+    "num": "Ruta 3",
+    "title": "Mi Primer Producto con Corte Láser",
+    "desc": "Domina el diseño vectorial y los parámetros de máquina para fabricar objetos de madera y acrílico.",
+    "meta": {
+      "Prerrequisitos": "ninguno; obligatorio leer la guía de corte láser y la sección de seguridad antes de cortar",
+      "Orden": "módulos 1 → 3, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-4",
+    "num": "Ruta 4",
+    "title": "Mi Primer Robot",
+    "desc": "Integra motores, sensores y lógica de navegación para dar vida a un vehículo robótico móvil.",
+    "meta": {
+      "Prerrequisitos": "Ruta 2 completa (Arduino, sensores y condicionales)",
+      "Orden": "módulos 1 → 3, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-5",
+    "num": "Ruta 5",
+    "title": "Mi Primer Video Maker",
+    "desc": "Documenta audiovisualmente tus creaciones tecnológicas para inspirar y compartir con la comunidad.",
+    "meta": {
+      "Prerrequisitos": "un celular con cámara y un proyecto maker que documentar (sirve el de cualquier ruta)",
+      "Orden": "módulos 1 → 3, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-6",
+    "num": "Ruta 6",
+    "title": "Mi Primera Experiencia Inmersiva (WebXR)",
+    "desc": "Crea mundos virtuales y experiencias de realidad aumentada en el navegador usando código web abierto.",
+    "meta": {
+      "Prerrequisitos": "Ruta 8 (HTML y JavaScript) o conocimientos equivalentes",
+      "Orden": "es la última del camino recomendado; módulos 1 → 3"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-7",
+    "num": "Ruta 7",
+    "title": "Mi Primer Proyecto con Inteligencia Artificial",
+    "desc": "Aprende cómo funciona el aprendizaje automático y entrena modelos para interactuar con el mundo físico.",
+    "meta": {
+      "Prerrequisitos": "ninguno; si quieres conectar tu modelo a un circuito, haz antes la Ruta 2",
+      "Orden": "módulos 1 → 3, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  },
+  {
+    "id": "ruta-8",
+    "num": "Ruta 8",
+    "title": "Mi Primer Sitio Web Maker",
+    "desc": "Aprende los pilares de la web abierta (HTML, CSS y JavaScript) para publicar tu portafolio de proyectos.",
+    "meta": {
+      "Prerrequisitos": "ninguno; es la base recomendada antes de la Ruta 6 (WebXR)",
+      "Orden": "módulos 1 → 3, en secuencia"
+    },
+    "learning_outcomes": [],
+    "tools": [],
+    "modules": [],
+    "final_challenge": {}
+  }
+]
