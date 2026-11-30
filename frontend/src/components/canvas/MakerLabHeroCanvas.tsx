@@ -171,7 +171,7 @@ function generateRobotTextures(): { colorMap: THREE.CanvasTexture; bumpMap: THRE
   return { colorMap: texC, bumpMap: texB };
 }
 
-// Textura de sombra de contacto suave para el suelo (Gaussian Falloff)
+// Textura de sombra de contacto suave para el suelo con sutil tinte cálido (Gaussian Falloff)
 function createSoftShadowTexture(): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -181,9 +181,10 @@ function createSoftShadowTexture(): THREE.CanvasTexture {
   if (ctx) {
     const center = size / 2;
     const gradient = ctx.createRadialGradient(center, center, 0, center, center, center);
-    gradient.addColorStop(0, 'rgba(15, 23, 42, 0.45)');
-    gradient.addColorStop(0.3, 'rgba(15, 23, 42, 0.28)');
-    gradient.addColorStop(0.65, 'rgba(30, 41, 59, 0.10)');
+    gradient.addColorStop(0, 'rgba(15, 23, 42, 0.52)');
+    gradient.addColorStop(0.28, 'rgba(20, 28, 45, 0.32)');
+    gradient.addColorStop(0.60, 'rgba(30, 42, 60, 0.12)');
+    gradient.addColorStop(0.82, 'rgba(230, 168, 38, 0.06)'); // Leve rebote cálido dorado
     gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
     ctx.fillStyle = gradient;

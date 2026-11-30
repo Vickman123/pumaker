@@ -152,37 +152,102 @@ export const Home: React.FC = () => {
 
   return (
     <div className="bg-white text-slate-800 selection:bg-puma-gold selection:text-puma-dark min-h-screen">
-      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT FLOTANTE INTERACTIVO + BACKDROP EDITORIAL + PALETA REFINADA) */}
+      {/* 1. HERO — REDISEÑO PUMAKER (ROBOT FLOTANTE INTERACTIVO + ARCOS ORBITALES + BACKDROP EDITORIAL) */}
       <section
         ref={heroRef}
-        className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#F6F7FA] border-b border-slate-200/60 pt-6 pb-6 select-none"
+        className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F7F8FA] via-[#F4F6F9] to-white border-b border-slate-200/60 pt-5 pb-6 select-none"
       >
         {/* Atmósfera sutil de profundidad neutra */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[380px] bg-slate-200/35 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[380px] bg-slate-200/25 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Ciclorama sutil de estudio fotográfico infinito */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-white via-white/50 to-transparent pointer-events-none" />
+        <svg
+          className="absolute bottom-0 inset-x-0 w-full h-28 text-white/60 pointer-events-none"
+          preserveAspectRatio="none"
+          viewBox="0 0 1440 120"
+          fill="none"
+        >
+          <path d="M0,35 Q720,105 1440,35 L1440,120 L0,120 Z" fill="currentColor" />
+        </svg>
 
         {/* 1.A TEXTO SUPERIOR CENTRADO: DIGITAL CREATIVE LAB · UNAM */}
         <div
           ref={tagHeaderRef}
-          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 z-20 flex items-center justify-center pointer-events-none"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 z-20 flex items-center justify-center pointer-events-none"
         >
-          <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.22em] text-[#303747] uppercase">
-            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-r from-transparent to-[#D9A927] inline-block rounded-full" />
-            <span className="tracking-[0.25em]">DIGITAL CREATIVE LAB · UNAM</span>
-            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-l from-transparent to-[#D9A927] inline-block rounded-full" />
+          <div className="inline-flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono font-bold tracking-[0.24em] text-[#28303D] uppercase">
+            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-r from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
+            <span className="tracking-[0.26em]">DIGITAL CREATIVE LAB · UNAM</span>
+            <span className="w-8 sm:w-16 h-[2px] bg-gradient-to-l from-transparent via-[#E2A626] to-[#E2A626] inline-block rounded-full" />
           </div>
         </div>
 
-        {/* 1.B ESCENARIO CENTRAL CON PALABRA "PUMAKER", ROBOT Y BOTONES */}
+        {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center justify-center min-h-[460px] sm:min-h-[540px] lg:min-h-[620px]">
 
-          {/* TEXTO DE FONDO "PUMAKER" GRANDE, MONUMENTAL Y SIN RECORTES (z-0) */}
+          {/* ARCOS ORBITALES DORADOS DE FONDO (Concéntricos, sutiles, inspirados en la referencia) */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[1] overflow-hidden">
+            <svg
+              viewBox="0 0 1200 600"
+              className="w-full max-w-6xl h-auto opacity-75 sm:opacity-90 translate-y-[-6%] transition-opacity duration-700"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="orbitGradOuter" x1="0%" y1="100%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#D9A027" stopOpacity="0" />
+                  <stop offset="15%" stopColor="#E2A626" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#F5C448" stopOpacity="0.85" />
+                  <stop offset="85%" stopColor="#E2A626" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#D9A027" stopOpacity="0" />
+                </linearGradient>
+
+                <linearGradient id="orbitGradInner" x1="0%" y1="100%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#D9A027" stopOpacity="0" />
+                  <stop offset="20%" stopColor="#EAA728" stopOpacity="0.6" />
+                  <stop offset="50%" stopColor="#FFD25E" stopOpacity="0.95" />
+                  <stop offset="80%" stopColor="#EAA728" stopOpacity="0.6" />
+                  <stop offset="100%" stopColor="#D9A027" stopOpacity="0" />
+                </linearGradient>
+
+                <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              {/* Arco exterior (sutil, radio amplio) */}
+              <ellipse
+                cx="600"
+                cy="410"
+                rx="475"
+                ry="215"
+                stroke="url(#orbitGradOuter)"
+                strokeWidth="1.8"
+              />
+
+              {/* Arco interior (luminoso, concéntrico) */}
+              <ellipse
+                cx="600"
+                cy="420"
+                rx="425"
+                ry="190"
+                stroke="url(#orbitGradInner)"
+                strokeWidth="2.8"
+                filter="url(#goldGlow)"
+              />
+            </svg>
+          </div>
+
+          {/* TEXTO DE FONDO "PUMAKER" RESPONSIVE, EQUILIBRADO Y MONUMENTAL (z-[2]) */}
           <div
             ref={bgTextRef}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 px-2 sm:px-6 w-full mx-auto overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-[2] px-2 sm:px-6 w-full max-w-7xl mx-auto overflow-hidden"
           >
-            <h1 className="font-sans font-black tracking-tight leading-none text-center select-none whitespace-nowrap text-[17vw] sm:text-[15.5vw] md:text-[14vw] lg:text-[13vw] xl:text-[12.2rem] 2xl:text-[14.2rem]">
-              <span className="text-[#303747] tracking-tight">PUMA</span>
-              <span className="text-[#D9A927] tracking-tight ml-[0.02em]">KER</span>
+            <h1 className="font-sans font-black tracking-[-0.03em] leading-none text-center select-none whitespace-nowrap text-[16vw] sm:text-[14.5vw] md:text-[13vw] lg:text-[11.8vw] xl:text-[11rem] 2xl:text-[12.6rem]">
+              <span className="text-[#252E3B] tracking-[-0.03em]">PUMA</span>
+              <span className="text-[#E2A024] tracking-[-0.03em] ml-[0.01em]">KER</span>
             </h1>
           </div>
 
@@ -191,34 +256,31 @@ export const Home: React.FC = () => {
             <MakerLabHeroCanvas />
           </div>
 
-          {/* BOTÓN IZQUIERDO (DESKTOP): EXPLORAR LABORATORIO (z-20) - Posicionado más abajo con margen despejado */}
-          <div
-            ref={btnLeftRef}
-            className="hidden lg:flex absolute left-4 xl:left-12 top-[72%] -translate-y-1/2 z-20 pointer-events-auto"
-          >
-            <Link
-              to="/explorar"
-              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-[#D9A927] hover:bg-[#c99a20] text-slate-950 font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-amber-500/20 hover:shadow-lg hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-amber-400/40"
-            >
-              <span className="text-base group-hover:scale-110 transition-transform duration-200">🚀</span>
-              <span className="tracking-wide">EXPLORAR LABORATORIO</span>
-              <ArrowRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+          {/* BOTONES DESKTOP FLANQUEANDO AL ROBOT CON EQUILIBRIO PERFECTO (z-20) */}
+          <div className="hidden lg:flex items-center justify-between w-full max-w-4xl xl:max-w-5xl mx-auto px-6 absolute top-[68%] -translate-y-1/2 z-20 pointer-events-none">
+            {/* BOTÓN IZQUIERDO: EXPLORAR LABORATORIO */}
+            <div ref={btnLeftRef} className="pointer-events-auto">
+              <Link
+                to="/explorar"
+                className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#F6B738] via-[#ECA627] to-[#DF971B] hover:brightness-105 text-[#1E2530] font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-500/25 hover:shadow-xl hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-amber-300/60"
+              >
+                <span className="text-base group-hover:scale-110 transition-transform duration-200">🚀</span>
+                <span className="tracking-wide">EXPLORAR LABORATORIO</span>
+                <ArrowRight className="w-4 h-4 text-[#1E2530] group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
 
-          {/* BOTÓN DERECHO (DESKTOP): INICIAR PROYECTO (z-20) - Posicionado más abajo con margen despejado */}
-          <div
-            ref={btnRightRef}
-            className="hidden lg:flex absolute right-4 xl:right-12 top-[72%] -translate-y-1/2 z-20 pointer-events-auto"
-          >
-            <Link
-              to="/proyectos"
-              className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#303747] border border-slate-200/90 font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-sm hover:shadow-md hover:border-[#D9A927]/70 hover:scale-[1.02] active:scale-95 whitespace-nowrap"
-            >
-              <Layers className="w-4 h-4 text-[#D9A927] group-hover:scale-110 transition-transform duration-200" />
-              <span className="tracking-wide">INICIAR PROYECTO</span>
-              <ArrowRight className="w-4 h-4 text-[#303747] group-hover:translate-x-1 transition-transform" />
-            </Link>
+            {/* BOTÓN DERECHO: INICIAR PROYECTO */}
+            <div ref={btnRightRef} className="pointer-events-auto">
+              <Link
+                to="/proyectos"
+                className="group inline-flex items-center gap-2.5 px-6 xl:px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#252E3B] border border-slate-200/90 font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-md shadow-slate-200/50 hover:shadow-lg hover:border-[#E2A024]/70 hover:scale-[1.02] active:scale-95 whitespace-nowrap"
+              >
+                <Layers className="w-4 h-4 text-[#E2A024] group-hover:scale-110 transition-transform duration-200" />
+                <span className="tracking-wide">INICIAR PROYECTO</span>
+                <ArrowRight className="w-4 h-4 text-[#252E3B] group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
           </div>
 
         </div>
@@ -227,7 +289,7 @@ export const Home: React.FC = () => {
         <div className="flex lg:hidden flex-wrap items-center justify-center gap-3.5 w-full px-4 pt-1 pb-4 z-20 pointer-events-auto">
           <Link
             to="/explorar"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#D9A927] hover:bg-[#c99a20] text-slate-950 font-bold text-xs uppercase tracking-wider shadow-sm active:scale-95 transition-all"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#F6B738] via-[#ECA627] to-[#DF971B] text-[#1E2530] font-black text-xs uppercase tracking-wider shadow-md shadow-amber-500/20 active:scale-95 transition-all"
           >
             <span>🚀</span>
             <span>EXPLORAR LABORATORIO</span>
@@ -235,9 +297,9 @@ export const Home: React.FC = () => {
           </Link>
           <Link
             to="/proyectos"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#303747] border border-slate-200/90 font-bold text-xs uppercase tracking-wider shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#252E3B] border border-slate-200/90 font-black text-xs uppercase tracking-wider shadow-sm hover:bg-slate-50 active:scale-95 transition-all"
           >
-            <Layers className="w-3.5 h-3.5 text-[#D9A927]" />
+            <Layers className="w-3.5 h-3.5 text-[#E2A024]" />
             <span>INICIAR PROYECTO</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -248,51 +310,51 @@ export const Home: React.FC = () => {
           ref={hudRef}
           className="w-full max-w-4xl mx-auto px-4 pt-2 pb-2 z-20 pointer-events-auto"
         >
-          <div className="bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
+          <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/50 rounded-full px-6 sm:px-10 py-3.5 flex items-center justify-around gap-4 sm:gap-8 text-center">
             {/* 46 Recursos */}
             <div className="flex items-center gap-3">
-              <FlaskConical className="w-5 h-5 text-puma-gold" />
+              <FlaskConical className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
-                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
                   {stats?.totalResources || 46}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Recursos</span>
               </div>
             </div>
 
-            <div className="h-6 w-px bg-slate-200" />
+            <div className="h-6 w-px bg-slate-200/80" />
 
             {/* 15 Proyectos */}
             <div className="flex items-center gap-3">
-              <Layers className="w-5 h-5 text-puma-gold" />
+              <Layers className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
-                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
                   {stats?.totalProjects || 15}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Proyectos</span>
               </div>
             </div>
 
-            <div className="h-6 w-px bg-slate-200" />
+            <div className="h-6 w-px bg-slate-200/80" />
 
             {/* 11 Áreas */}
             <div className="flex items-center gap-3">
-              <GraduationCap className="w-5 h-5 text-puma-gold" />
+              <GraduationCap className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
-                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
                   {stats?.categoriesCount || 11}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Áreas</span>
               </div>
             </div>
 
-            <div className="h-6 w-px bg-slate-200" />
+            <div className="h-6 w-px bg-slate-200/80" />
 
             {/* +1,200 Miembros */}
             <div className="flex items-center gap-3">
-              <Users className="w-5 h-5 text-puma-gold" />
+              <Users className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
-                <span className="block font-black text-slate-900 text-base sm:text-lg leading-none">
+                <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
                   +1,200
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Miembros</span>
