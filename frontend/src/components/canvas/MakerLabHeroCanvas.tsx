@@ -613,7 +613,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
       // --- D. CINEMÁTICA Y BANQUEO DEL CUERPO ---
       const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
       const bodyTargetRotY = relativeX * 0.32;
-      const bodyTargetRotX = -currentPointerY * 0.14;
+      const bodyTargetRotX = currentPointerY * 0.14; // Corregido: inclinación natural hacia arriba / abajo
       const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ;
 
       bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 4.5 * delta);
@@ -621,16 +621,16 @@ export const MakerLabHeroCanvas: React.FC = () => {
       bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 4.5 * delta);
 
       // --- E. ORIENTACIÓN DE LA CABEZA Y SEGUIMIENTO ACTIVO DE MIRADA AL CURSOR ---
-      // La cabeza gira claramente hacia el cursor (horizontal y vertical)
+      // La cabeza gira hacia el cursor: izquierda/derecha y arriba/abajo (eje corregido)
       const headTargetRotY = relativeX * 0.72;
-      const headTargetRotX = -currentPointerY * 0.38;
+      const headTargetRotX = currentPointerY * 0.38; // Corregido: sube mirada al subir cursor, baja al bajar
       headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 8.0 * delta);
       headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 8.0 * delta);
 
       // --- E.2 DESPLAZAMIENTO DINÁMICO DE LOS OJOS (GAZE TRACKING) ---
       // Los ojos cian se desplazan sobre la curvatura de la visera esférica mirando activamente al cursor
       const eyeGazeX = relativeX * 0.024;
-      const eyeGazeY = -currentPointerY * 0.020;
+      const eyeGazeY = -currentPointerY * 0.022; // Sube al subir cursor (currentPointerY < 0), baja al bajar
       eyeLeft.eyeRoot.position.x = -0.07 + eyeGazeX;
       eyeRight.eyeRoot.position.x = 0.07 + eyeGazeX;
       eyeLeft.eyeRoot.position.y = -0.015 + eyeGazeY;
