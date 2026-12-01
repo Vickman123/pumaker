@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
+import { TestHome } from './pages/TestHome';
 import { Explore } from './pages/Explore';
 import { Learn } from './pages/Learn';
 import { AreaDetail } from './pages/AreaDetail';
@@ -28,6 +29,7 @@ export const App: React.FC = () => {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/test" element={<TestHome />} />
             <Route path="/explorar" element={<Explore />} />
             <Route path="/recursos" element={<Explore />} />
             <Route path="/aprende" element={<Learn />} />

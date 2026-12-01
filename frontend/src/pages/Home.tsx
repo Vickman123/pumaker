@@ -33,8 +33,7 @@ import {
   ChevronRight,
   Sliders,
   Award,
-  GraduationCap,
-  Users
+  GraduationCap
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -314,11 +313,11 @@ export const Home: React.FC = () => {
         {/* 1.D MÉTRICAS INFERIORES — PÍLDORA FLOTANTE MINIMALISTA */}
         <div
           ref={hudRef}
-          className="w-full max-w-4xl xl:max-w-5xl mx-auto px-4 pt-3 pb-3 z-20 pointer-events-auto"
+          className="w-full max-w-3xl xl:max-w-4xl mx-auto px-4 pt-3 pb-3 z-20 pointer-events-auto"
         >
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/40 rounded-full px-8 sm:px-12 py-4 flex items-center justify-around gap-4 sm:gap-8 text-center">
+          <div className="bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-200/40 rounded-full px-5 sm:px-12 py-4 flex items-center justify-around gap-3 sm:gap-8 text-center">
             {/* 46 Recursos */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <FlaskConical className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
                 <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
@@ -331,7 +330,7 @@ export const Home: React.FC = () => {
             <div className="h-6 w-px bg-slate-200/80" />
 
             {/* 15 Proyectos */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <Layers className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
                 <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
@@ -344,26 +343,13 @@ export const Home: React.FC = () => {
             <div className="h-6 w-px bg-slate-200/80" />
 
             {/* 11 Áreas */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <GraduationCap className="w-5 h-5 text-[#E2A024]" />
               <div className="text-left">
                 <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
                   {stats?.categoriesCount || 11}
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Áreas</span>
-              </div>
-            </div>
-
-            <div className="h-6 w-px bg-slate-200/80" />
-
-            {/* +1,200 Miembros */}
-            <div className="flex items-center gap-3">
-              <Users className="w-5 h-5 text-[#E2A024]" />
-              <div className="text-left">
-                <span className="block font-black text-[#1E2530] text-base sm:text-lg leading-none">
-                  +1,200
-                </span>
-                <span className="text-[11px] font-medium text-slate-500">Miembros</span>
               </div>
             </div>
           </div>
