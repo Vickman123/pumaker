@@ -196,10 +196,36 @@ function createSoftShadowTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export const MakerLabHeroCanvas: React.FC = () => {
+export interface MakerLabHeroCanvasProps {
+  demoMode?: boolean;
+  enhancedInteractions?: boolean;
+  onDemoPhaseChange?: (phaseLabel: string) => void;
+}
+
+export const MakerLabHeroCanvas: React.FC<MakerLabHeroCanvasProps> = ({
+  demoMode = false,
+  enhancedInteractions = false,
+  onDemoPhaseChange,
+}) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
   const [showHeartHint, setShowHeartHint] = useState<boolean>(false);
+
+  const demoModeRef = useRef<boolean>(demoMode);
+  const enhancedRef = useRef<boolean>(enhancedInteractions);
+  const onPhaseChangeRef = useRef(onDemoPhaseChange);
+
+  useEffect(() => {
+    demoModeRef.current = demoMode;
+  }, [demoMode]);
+
+  useEffect(() => {
+    enhancedRef.current = enhancedInteractions;
+  }, [enhancedInteractions]);
+
+  useEffect(() => {
+    onPhaseChangeRef.current = onDemoPhaseChange;
+  }, [onDemoPhaseChange]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -453,6 +479,31 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const bottomEyeGeo = new THREE.TubeGeometry(bottomPath, 20, 0.0038, 8, false);
     const heartEyeGeo = new THREE.TubeGeometry(sharedHeartCurve, 64, 0.0036, 8, true);
 
+    // Ojo feliz (^ ^) y sonrisa digital para expresiones del robot
+    const happyEyeCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-0.028, -0.008, 0),
+      new THREE.Vector3(0, 0.032, 0),
+      new THREE.Vector3(0.028, -0.008, 0)
+    );
+    const happyEyeGeo = new THREE.TubeGeometry(happyEyeCurve, 24, 0.0044, 8, false);
+
+    const smileCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-0.045, 0.010, -0.004),
+      new THREE.Vector3(0, -0.024, 0.002),
+      new THREE.Vector3(0.045, 0.010, -0.004)
+    );
+    const smileGeo = new THREE.TubeGeometry(smileCurve, 32, 0.0042, 8, false);
+    const smileMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0x00e5ff),
+      toneMapped: false,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const smileMesh = new THREE.Mesh(smileGeo, smileMat);
+    smileMesh.position.set(0, -0.072, 0.280);
+    smileMesh.visible = false;
+    headGroup.add(smileMesh);
+
     const createEye = (xPos: number, yRot: number) => {
       const eyeRoot = new THREE.Group();
       eyeRoot.position.set(xPos, -0.015, 0.282);
@@ -467,7 +518,11 @@ export const MakerLabHeroCanvas: React.FC = () => {
       heartMesh.visible = false;
       eyeRoot.add(heartMesh);
 
-      return { eyeRoot, normalGroup, heartMesh };
+      const happyMesh = new THREE.Mesh(happyEyeGeo, eyeNormalMat);
+      happyMesh.visible = false;
+      eyeRoot.add(happyMesh);
+
+      return { eyeRoot, normalGroup, heartMesh, happyMesh };
     };
 
     const eyeLeft = createEye(-0.07, -0.2);
@@ -513,11 +568,53 @@ export const MakerLabHeroCanvas: React.FC = () => {
       antGroup.add(antTip);
 
       earGroup.add(antGroup);
-      return earGroup;
+      return { earGroup, antGroup };
     };
 
-    headGroup.add(createEar(true));
-    headGroup.add(createEar(false));
+    const earLeft = createEar(true);
+    const earRight = createEar(false);
+    headGroup.add(earLeft.earGroup);
+    headGroup.add(earRight.earGroup);
+
+    // Partículas ambientales flotantes para el Modo Demo / Interacciones
+    const sparkGroup = new THREE.Group();
+    sparkGroup.visible = false;
+    robotRoot.add(sparkGroup);
+
+    const sparkGeo = new THREE.SphereGeometry(0.013, 12, 12);
+    const sparkGoldMat = new THREE.MeshBasicMaterial({
+      color: 0xf5b82e,
+      transparent: true,
+      opacity: 0,
+    });
+    const sparkCyanMat = new THREE.MeshBasicMaterial({
+      color: 0x35d5ff,
+      transparent: true,
+      opacity: 0,
+    });
+
+    interface SparkItem {
+      mesh: THREE.Mesh;
+      radius: number;
+      speed: number;
+      phase: number;
+      heightOffset: number;
+      bobSpeed: number;
+    }
+
+    const sparks: SparkItem[] = [];
+    for (let i = 0; i < 16; i++) {
+      const mesh = new THREE.Mesh(sparkGeo, i % 2 === 0 ? sparkGoldMat : sparkCyanMat);
+      sparkGroup.add(mesh);
+      sparks.push({
+        mesh,
+        radius: 0.56 + (i % 4) * 0.14,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.9 + (i % 3) * 0.35),
+        phase: (i / 16) * Math.PI * 2,
+        heightOffset: -0.25 + (i % 5) * 0.24,
+        bobSpeed: 1.8 + (i % 4) * 0.45,
+      });
+    }
 
     // 6. CONTROLADORES DE EVENTOS: MOUSE TRACKING GLOBAL & SCROLL DRIVEN
     let targetPointerX = 0;
@@ -530,6 +627,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
     let isLoved = false;
     let loveTimer: ReturnType<typeof setTimeout> | null = null;
+    let tapBurst = 0;
 
     // Escucha del puntero global en window (desactivado en móviles para que no se mueva)
     const handleGlobalPointerMove = (e: MouseEvent | PointerEvent) => {
@@ -548,6 +646,9 @@ export const MakerLabHeroCanvas: React.FC = () => {
     // Reacción de ojos de corazón y saludo interactivo al hacer clic o touch sobre el robot
     const handlePointerDown = () => {
       isLoved = true;
+      if (enhancedRef.current) {
+        tapBurst = 1.0;
+      }
       setShowHeartHint(true);
       if (loveTimer) clearTimeout(loveTimer);
       loveTimer = setTimeout(() => {
@@ -596,6 +697,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
     const blinkCycle = 3.4;
     const blinkDuration = 0.22;
 
+    let demoElapsed = 0;
+    let wasDemoMode = false;
+    let lastReportedPhase = '';
+    let sparkIntensity = 0;
+    let baseBodyRotY = 0;
+
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
 
@@ -603,8 +710,24 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
       const delta = Math.min(clock.getDelta(), 0.08);
       const time = clock.getElapsedTime();
+      const isDemo = demoModeRef.current;
 
-      // --- EN MÓVILES: ROBOT ESTÁTICO MIRANDO AL FRENTE CON SUS ANIMACIONES BASE ---
+      if (isDemo && !wasDemoMode) {
+        demoElapsed = 0;
+        wasDemoMode = true;
+      } else if (!isDemo && wasDemoMode) {
+        wasDemoMode = false;
+        if (lastReportedPhase !== '') {
+          lastReportedPhase = '';
+          onPhaseChangeRef.current?.('');
+        }
+      }
+
+      if (tapBurst > 0) {
+        tapBurst = Math.max(0, tapBurst - delta * 0.55);
+      }
+
+      // --- EN MÓVILES: ROBOT ESTÁTICO MIRANDO AL FRENTE CON SUS ANIMACIONES BASE (salvo en Modo Demo) ---
       if (isMobile) {
         currentPointerX = 0;
         currentPointerY = 0;
@@ -617,31 +740,142 @@ export const MakerLabHeroCanvas: React.FC = () => {
       }
       currentScrollFraction = THREE.MathUtils.lerp(currentScrollFraction, targetScrollFraction, 3.5 * delta);
 
-      // --- A. DESPLAZAMIENTO LATERAL ---
-      // En móvil: 0 (no se mueve ni camina lateralmente)
-      // En desktop: rango controlado de +/- 0.42 unidades
-      const maxLateralMove = isMobile ? 0 : Math.min(0.42, (width / 2600));
-      const targetPosX = currentPointerX * maxLateralMove;
-
+      const baseElevation = isMobile ? -0.25 : 0.15;
       const scrollOffsetX = isMobile ? 0 : currentScrollFraction * 0.45;
       const scrollOffsetY = isMobile ? -currentScrollFraction * 0.20 : -currentScrollFraction * 0.35;
 
-      robotRoot.position.x = isMobile ? 0 : THREE.MathUtils.lerp(
-        robotRoot.position.x,
-        targetPosX + scrollOffsetX,
-        2.8 * delta
-      );
+      // Variables de expresión y movimiento por defecto
+      let eyeMode: 'normal' | 'happy' | 'heart' | 'wink' = 'normal';
+      let showSmile = false;
+      let demoPhaseLabel = '';
+      let demoPosX = 0;
+      let demoExtraY = 0;
+      let demoBodyRotX = 0;
+      let demoBodyRotY = 0;
+      let demoBodyRotZ = 0;
+      let demoSpinY = 0;
+      let demoHeadRotX = 0;
+      let demoHeadRotY = 0;
+      let demoHeadRotZ = 0;
+      let demoGazeX = 0;
+      let demoGazeY = 0;
+      let antWiggleL = 0;
+      let antWiggleR = 0;
+      let demoBlinkForce = false;
 
-      // --- B. FLOTACIÓN LIBRE CONTINUA (ANIMACIÓN BASE ACTIVA EN MÓVIL Y DESKTOP) ---
+      if (isDemo) {
+        demoElapsed += delta;
+        const loopTime = demoElapsed % 14.0;
+
+        if (loopTime < 2.8) {
+          // Fase 1: Saludando feliz y asintiendo
+          demoPhaseLabel = 'Saludando feliz';
+          const env = Math.sin((loopTime / 2.8) * Math.PI);
+          eyeMode = 'happy';
+          showSmile = true;
+          demoExtraY = Math.abs(Math.sin(loopTime * 4.5)) * 0.065;
+          demoHeadRotX = -0.06 + Math.sin(loopTime * 6.5) * 0.14 * env;
+          demoHeadRotY = Math.sin(loopTime * 3.4) * 0.30 * env;
+          demoHeadRotZ = Math.sin(loopTime * 3.4) * 0.10 * env;
+          demoBodyRotY = Math.sin(loopTime * 3.4) * 0.14 * env;
+          demoBodyRotZ = Math.sin(loopTime * 3.4) * 0.05 * env;
+          antWiggleL = Math.sin(loopTime * 11.0) * 0.16;
+          antWiggleR = -Math.sin(loopTime * 11.0 + 0.4) * 0.16;
+        } else if (loopTime < 5.6) {
+          // Fase 2: Explorando curioso con ladeos de cabeza
+          demoPhaseLabel = 'Explorando curioso';
+          const t2 = loopTime - 2.8;
+          const lookWave = Math.sin((t2 / 2.8) * Math.PI * 2);
+          eyeMode = 'normal';
+          showSmile = false;
+          demoHeadRotY = lookWave * 0.56;
+          demoHeadRotZ = lookWave * 0.22;
+          demoHeadRotX = -0.10 * Math.abs(lookWave);
+          demoBodyRotY = lookWave * 0.20;
+          demoBodyRotZ = -lookWave * 0.08;
+          demoGazeX = lookWave * 0.022;
+          demoGazeY = 0.006 * Math.cos((t2 / 2.8) * Math.PI * 2);
+          antWiggleL = lookWave * 0.12;
+          antWiggleR = -lookWave * 0.12;
+          if ((t2 > 1.15 && t2 < 1.32) || (t2 > 1.42 && t2 < 1.58)) {
+            demoBlinkForce = true;
+          }
+        } else if (loopTime < 8.6) {
+          // Fase 3: ¡Sacudida alegre y chispas!
+          demoPhaseLabel = '¡Sacudida alegre!';
+          const t3 = loopTime - 5.6;
+          const env = Math.sin((t3 / 3.0) * Math.PI);
+          eyeMode = 'happy';
+          showSmile = true;
+          demoPosX = Math.sin(t3 * 16.0) * 0.065 * env;
+          demoExtraY = Math.abs(Math.sin(t3 * 10.5)) * 0.095 * env;
+          demoBodyRotZ = Math.sin(t3 * 22.0) * 0.17 * env;
+          demoHeadRotZ = -Math.sin(t3 * 22.0 + 0.6) * 0.24 * env;
+          demoHeadRotY = Math.sin(t3 * 12.0) * 0.24 * env;
+          demoHeadRotX = -0.08 * env;
+          antWiggleL = Math.sin(t3 * 26.0) * 0.30 * env;
+          antWiggleR = -Math.sin(t3 * 26.0) * 0.30 * env;
+        } else if (loopTime < 11.4) {
+          // Fase 4: Ojos de corazón + giro 360°
+          demoPhaseLabel = 'Modo Amor & Giro 360°';
+          const t4 = loopTime - 8.6;
+          const u = t4 / 2.8;
+          const smoothU = u * u * (3 - 2 * u);
+          eyeMode = 'heart';
+          showSmile = true;
+          demoSpinY = smoothU * Math.PI * 2;
+          demoExtraY = Math.sin(u * Math.PI) * 0.12;
+          demoHeadRotX = -0.10 * Math.sin(u * Math.PI);
+          antWiggleL = Math.sin(t4 * 12.0) * 0.14;
+          antWiggleR = Math.sin(t4 * 12.0) * 0.14;
+        } else {
+          // Fase 5: Guiño Maker divertido
+          demoPhaseLabel = 'Guiño Maker';
+          const t5 = loopTime - 11.4;
+          const env = Math.sin((t5 / 2.6) * Math.PI);
+          eyeMode = 'wink';
+          showSmile = true;
+          demoExtraY = Math.abs(Math.sin(t5 * 4.2)) * 0.045 * env;
+          demoHeadRotZ = 0.20 * env;
+          demoHeadRotY = -0.22 * env;
+          demoHeadRotX = -0.06 * env;
+          demoBodyRotZ = 0.06 * env;
+          antWiggleL = 0.10 * env;
+          antWiggleR = -0.18 * env;
+        }
+
+        if (demoPhaseLabel !== lastReportedPhase) {
+          lastReportedPhase = demoPhaseLabel;
+          onPhaseChangeRef.current?.(demoPhaseLabel);
+        }
+      }
+
+      // Efecto extra al tocar/cliquear en el modo interactivo mejorado (/test)
+      const tapEnv = tapBurst > 0 ? Math.sin(tapBurst * Math.PI) : 0;
+      const tapShake = tapBurst > 0 ? Math.sin(tapBurst * Math.PI * 6) * 0.14 * tapBurst : 0;
+      const tapHop = tapBurst > 0 ? Math.abs(Math.sin(tapBurst * Math.PI * 3)) * 0.08 * tapBurst : 0;
+
+      // --- A. DESPLAZAMIENTO LATERAL ---
+      const maxLateralMove = isMobile ? 0 : Math.min(0.42, (width / 2600));
+      const targetPosX = isDemo ? demoPosX : currentPointerX * maxLateralMove;
+
+      if (isDemo) {
+        robotRoot.position.x = THREE.MathUtils.lerp(robotRoot.position.x, targetPosX, 6.0 * delta);
+      } else {
+        robotRoot.position.x = isMobile
+          ? THREE.MathUtils.lerp(robotRoot.position.x, 0, 5.0 * delta)
+          : THREE.MathUtils.lerp(robotRoot.position.x, targetPosX + scrollOffsetX, 2.8 * delta);
+      }
+
+      // --- B. FLOTACIÓN LIBRE CONTINUA ---
       let floatY = 0;
       let idleSwayZ = 0;
-      if (!prefersReducedMotion) {
-        floatY = Math.sin(time * 1.8) * 0.04; // Flotación armónica suave de 4cm
+      if (!prefersReducedMotion || isDemo) {
+        floatY = Math.sin(time * 1.8) * 0.04;
         idleSwayZ = isMobile ? 0 : Math.sin(time * 1.4) * 0.015;
       }
 
-      const baseElevation = isMobile ? -0.25 : 0.15;
-      robotRoot.position.y = baseElevation + floatY + scrollOffsetY;
+      robotRoot.position.y = baseElevation + floatY + demoExtraY + tapHop + scrollOffsetY;
 
       // --- C. SOMBRA DE CONTACTO DINÁMICA BAJO EL ROBOT ---
       floatingShadowMesh.position.x = robotRoot.position.x;
@@ -652,22 +886,42 @@ export const MakerLabHeroCanvas: React.FC = () => {
       shadowMat.opacity = Math.max(0.12, 0.28 - (robotRoot.position.y - baseElevation) * 0.25);
 
       // --- D. CINEMÁTICA Y BANQUEO DEL CUERPO ---
-      if (isMobile) {
-        bodyGroup.rotation.set(0, 0, 0); // Estático mirando al frente
+      if (isDemo) {
+        baseBodyRotY = THREE.MathUtils.lerp(baseBodyRotY, demoBodyRotY, 7.5 * delta);
+        bodyGroup.rotation.y = baseBodyRotY + demoSpinY;
+        bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, demoBodyRotX, 7.5 * delta);
+        bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, demoBodyRotZ + tapShake * 0.6, 8.5 * delta);
+      } else if (isMobile) {
+        baseBodyRotY = THREE.MathUtils.lerp(baseBodyRotY, 0, 6.0 * delta);
+        bodyGroup.rotation.y = baseBodyRotY;
+        bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, 0, 6.0 * delta);
+        bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, tapShake * 0.6, 6.0 * delta);
       } else {
         const relativeX = currentPointerX - (robotRoot.position.x / 1.6);
         const bodyTargetRotY = relativeX * 0.32;
         const bodyTargetRotX = currentPointerY * 0.14;
-        const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ;
+        const bodyTargetRotZ = -relativeX * 0.08 + idleSwayZ + tapShake * 0.6;
 
-        bodyGroup.rotation.y = THREE.MathUtils.lerp(bodyGroup.rotation.y, bodyTargetRotY, 4.5 * delta);
+        baseBodyRotY = THREE.MathUtils.lerp(baseBodyRotY, bodyTargetRotY, 4.5 * delta);
+        bodyGroup.rotation.y = baseBodyRotY;
         bodyGroup.rotation.x = THREE.MathUtils.lerp(bodyGroup.rotation.x, bodyTargetRotX, 4.5 * delta);
         bodyGroup.rotation.z = THREE.MathUtils.lerp(bodyGroup.rotation.z, bodyTargetRotZ, 4.5 * delta);
       }
 
-      // --- E. ORIENTACIÓN DE LA CABEZA Y MIRADA AL CURSOR ---
-      if (isMobile) {
-        headGroup.rotation.set(0, 0, 0); // Estático mirando al frente
+      // --- E. ORIENTACIÓN DE LA CABEZA, ANTENAS Y MIRADA ---
+      if (isDemo) {
+        headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, demoHeadRotY, 8.5 * delta);
+        headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, demoHeadRotX, 8.5 * delta);
+        headGroup.rotation.z = THREE.MathUtils.lerp(headGroup.rotation.z, demoHeadRotZ - tapShake, 9.5 * delta);
+
+        eyeLeft.eyeRoot.position.x = -0.07 + demoGazeX;
+        eyeRight.eyeRoot.position.x = 0.07 + demoGazeX;
+        eyeLeft.eyeRoot.position.y = -0.015 + demoGazeY;
+        eyeRight.eyeRoot.position.y = -0.015 + demoGazeY;
+      } else if (isMobile) {
+        headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, 0, 7.0 * delta);
+        headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, 0, 7.0 * delta);
+        headGroup.rotation.z = THREE.MathUtils.lerp(headGroup.rotation.z, -tapShake, 7.0 * delta);
         eyeLeft.eyeRoot.position.set(-0.07, -0.015, 0.282);
         eyeRight.eyeRoot.position.set(0.07, -0.015, 0.282);
       } else {
@@ -676,6 +930,7 @@ export const MakerLabHeroCanvas: React.FC = () => {
         const headTargetRotX = currentPointerY * 0.38;
         headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, headTargetRotY, 8.0 * delta);
         headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, headTargetRotX, 8.0 * delta);
+        headGroup.rotation.z = THREE.MathUtils.lerp(headGroup.rotation.z, -tapShake, 8.0 * delta);
 
         const eyeGazeX = relativeX * 0.024;
         const eyeGazeY = -currentPointerY * 0.022;
@@ -684,6 +939,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
         eyeLeft.eyeRoot.position.y = -0.015 + eyeGazeY;
         eyeRight.eyeRoot.position.y = -0.015 + eyeGazeY;
       }
+
+      // Movimiento dinámico de las antenas
+      const targetAntL = isDemo ? antWiggleL : tapEnv * Math.sin(time * 18.0) * 0.22;
+      const targetAntR = isDemo ? antWiggleR : -tapEnv * Math.sin(time * 18.0) * 0.22;
+      earLeft.antGroup.rotation.z = THREE.MathUtils.lerp(earLeft.antGroup.rotation.z, targetAntL, 10.0 * delta);
+      earRight.antGroup.rotation.z = THREE.MathUtils.lerp(earRight.antGroup.rotation.z, targetAntR, 10.0 * delta);
 
       // --- F. MOVIMIENTO SUAVE DE CÁMARA POR SCROLL ---
       if (isMobile) {
@@ -695,26 +956,64 @@ export const MakerLabHeroCanvas: React.FC = () => {
         camera.lookAt(robotRoot.position.x * 0.15, 0.08 + scrollOffsetY * 0.2, 0);
       }
 
-      // --- G. SISTEMA DE OJOS: PARPADEO Y REACCIÓN DE CORAZÓN ---
+      // --- G. SISTEMA DE OJOS, SONRISA DIGITAL Y PARTÍCULAS ---
       const cycle = time % blinkCycle;
       let eyeScaleY = 1.0;
 
-      if (isLoved) {
+      // Si el usuario hace clic/touch, prioriza reacción amorosa (+ sonrisa en modo mejorado)
+      const effectiveEyeMode: 'normal' | 'happy' | 'heart' | 'wink' = isLoved ? 'heart' : eyeMode;
+      const effectiveSmile = showSmile || (enhancedRef.current && isLoved);
+
+      smileMesh.visible = effectiveSmile;
+      if (effectiveSmile) {
+        const smilePulse = 1.0 + Math.sin(time * 6.0) * 0.05;
+        smileMesh.scale.set(smilePulse, smilePulse, 1.0);
+      }
+
+      if (effectiveEyeMode === 'heart') {
         eyeLeft.normalGroup.visible = false;
         eyeRight.normalGroup.visible = false;
+        eyeLeft.happyMesh.visible = false;
+        eyeRight.happyMesh.visible = false;
         eyeLeft.heartMesh.visible = true;
         eyeRight.heartMesh.visible = true;
 
         const heartBeat = 1.0 + Math.sin(time * 8.5) * 0.12;
         eyeLeft.eyeRoot.scale.set(heartBeat, heartBeat, heartBeat);
         eyeRight.eyeRoot.scale.set(heartBeat, heartBeat, heartBeat);
+      } else if (effectiveEyeMode === 'happy') {
+        eyeLeft.normalGroup.visible = false;
+        eyeRight.normalGroup.visible = false;
+        eyeLeft.heartMesh.visible = false;
+        eyeRight.heartMesh.visible = false;
+        eyeLeft.happyMesh.visible = true;
+        eyeRight.happyMesh.visible = true;
+
+        const bounceScale = 1.05 + Math.sin(time * 8.0) * 0.06;
+        eyeLeft.eyeRoot.scale.set(bounceScale, bounceScale, 1.0);
+        eyeRight.eyeRoot.scale.set(bounceScale, bounceScale, 1.0);
+      } else if (effectiveEyeMode === 'wink') {
+        eyeLeft.normalGroup.visible = true;
+        eyeLeft.happyMesh.visible = false;
+        eyeLeft.heartMesh.visible = false;
+
+        eyeRight.normalGroup.visible = false;
+        eyeRight.happyMesh.visible = true;
+        eyeRight.heartMesh.visible = false;
+
+        eyeLeft.eyeRoot.scale.set(1.0, 1.0, 1.0);
+        eyeRight.eyeRoot.scale.set(1.08, 1.08, 1.0);
       } else {
         eyeLeft.normalGroup.visible = true;
         eyeRight.normalGroup.visible = true;
+        eyeLeft.happyMesh.visible = false;
+        eyeRight.happyMesh.visible = false;
         eyeLeft.heartMesh.visible = false;
         eyeRight.heartMesh.visible = false;
 
-        if (cycle < blinkDuration) {
+        if (demoBlinkForce) {
+          eyeScaleY = 0.08;
+        } else if (cycle < blinkDuration) {
           const progress = cycle / blinkDuration;
           const blinkClose = Math.sin(progress * Math.PI);
           eyeScaleY = Math.max(0.05, 1.0 - blinkClose);
@@ -722,6 +1021,30 @@ export const MakerLabHeroCanvas: React.FC = () => {
 
         eyeLeft.eyeRoot.scale.set(1.0, eyeScaleY, 1.0);
         eyeRight.eyeRoot.scale.set(1.0, eyeScaleY, 1.0);
+      }
+
+      // Chispas orbitales en Modo Demo o al tocar en modo mejorado
+      const targetSparkIntensity = isDemo ? 1.0 : enhancedRef.current && (isLoved || tapBurst > 0.1) ? 0.9 : 0;
+      sparkIntensity = THREE.MathUtils.lerp(sparkIntensity, targetSparkIntensity, 5.0 * delta);
+
+      if (sparkIntensity > 0.02) {
+        sparkGroup.visible = true;
+        sparkGoldMat.opacity = sparkIntensity * 0.85;
+        sparkCyanMat.opacity = sparkIntensity * 0.85;
+
+        for (let i = 0; i < sparks.length; i++) {
+          const sp = sparks[i];
+          const angle = sp.phase + time * sp.speed;
+          sp.mesh.position.set(
+            Math.cos(angle) * sp.radius,
+            sp.heightOffset + Math.sin(time * sp.bobSpeed + sp.phase) * 0.14,
+            Math.sin(angle) * (sp.radius * 0.65)
+          );
+          const sScale = (0.7 + Math.sin(time * 5.0 + sp.phase) * 0.35) * sparkIntensity;
+          sp.mesh.scale.setScalar(Math.max(0.1, sScale));
+        }
+      } else {
+        sparkGroup.visible = false;
       }
 
       renderer.render(scene, camera);
@@ -747,6 +1070,12 @@ export const MakerLabHeroCanvas: React.FC = () => {
       colorMap.dispose();
       bumpMap.dispose();
       shadowTex.dispose();
+      happyEyeGeo.dispose();
+      smileGeo.dispose();
+      smileMat.dispose();
+      sparkGeo.dispose();
+      sparkGoldMat.dispose();
+      sparkCyanMat.dispose();
       renderer.dispose();
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

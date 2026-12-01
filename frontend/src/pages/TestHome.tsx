@@ -24,6 +24,7 @@ import {
   Recycle,
   FlaskConical,
   Play,
+  Square,
   Layers,
   Wrench,
   Calculator,
@@ -47,6 +48,8 @@ export const TestHome: React.FC = () => {
   const [featuredVideos, setFeaturedVideos] = useState<Video[]>([]);
   const [activeVideo, setActiveVideo] = useState<Video | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isDemoPlaying, setIsDemoPlaying] = useState<boolean>(false);
+  const [demoPhaseLabel, setDemoPhaseLabel] = useState<string>('');
 
   const heroRef = useRef<HTMLDivElement>(null);
   const tagHeaderRef = useRef<HTMLDivElement>(null);
@@ -186,6 +189,52 @@ export const TestHome: React.FC = () => {
             </div>
           </div>
 
+          {/* CONTROL DE MODO DEMOSTRACIÓN DEL ROBOT (Exclusivo de /test) */}
+          <div className="z-30 pointer-events-auto flex flex-wrap items-center justify-center gap-2 mt-1 mb-1">
+            <button
+              type="button"
+              onClick={() => setIsDemoPlaying((prev) => !prev)}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-300 shadow-sm border cursor-pointer active:scale-95 ${
+                isDemoPlaying
+                  ? 'bg-[#1E2530] text-white border-[#1E2530] shadow-md shadow-slate-900/15'
+                  : 'bg-white/95 hover:bg-white text-[#1E2530] border-slate-200/90 hover:border-[#E2A626]'
+              }`}
+              aria-pressed={isDemoPlaying}
+            >
+              {isDemoPlaying ? (
+                <>
+                  <span className="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                    <Square className="w-2.5 h-2.5 fill-current" />
+                  </span>
+                  <span>Detener Demo</span>
+                </>
+              ) : (
+                <>
+                  <span className="w-5 h-5 rounded-full bg-amber-100 text-[#D9A027] flex items-center justify-center">
+                    <Play className="w-3 h-3 fill-current ml-0.5" />
+                  </span>
+                  <span>Modo Demo Robot</span>
+                </>
+              )}
+              <span
+                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full ${
+                  isDemoPlaying
+                    ? 'bg-[#E2A626] text-[#1E2530] font-black'
+                    : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                TEST
+              </span>
+            </button>
+
+            {isDemoPlaying && demoPhaseLabel && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50/95 border border-amber-200/90 text-[11px] font-mono font-semibold text-[#9E6E00] shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-[#E2A626] animate-ping" />
+                <span>{demoPhaseLabel}</span>
+              </div>
+            )}
+          </div>
+
           {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
           <div className="relative w-full flex items-center justify-center min-h-[480px] sm:min-h-[560px] lg:min-h-[660px] xl:min-h-[720px]">
 
@@ -257,7 +306,11 @@ export const TestHome: React.FC = () => {
 
           {/* ESCENARIO 3D THREE.JS FULL-ARENA (z-10) */}
           <div className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-auto z-10">
-            <MakerLabHeroCanvas />
+            <MakerLabHeroCanvas
+              demoMode={isDemoPlaying}
+              enhancedInteractions={true}
+              onDemoPhaseChange={setDemoPhaseLabel}
+            />
           </div>
 
           {/* BOTONES DESKTOP FLANQUEANDO AL ROBOT CON EQUILIBRIO PERFECTO (z-20) */}
