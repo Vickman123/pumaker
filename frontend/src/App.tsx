@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
 import { TestHome } from './pages/TestHome';
+import { TestPortal } from './pages/TestPortal';
 import { Explore } from './pages/Explore';
 import { Learn } from './pages/Learn';
 import { AreaDetail } from './pages/AreaDetail';
@@ -30,6 +31,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/test" element={<TestHome />} />
+            <Route path="/test/portal" element={<TestPortal />} />
             <Route path="/explorar" element={<Explore />} />
             <Route path="/recursos" element={<Explore />} />
             <Route path="/aprende" element={<Learn />} />

@@ -6,6 +6,7 @@ import { getAssetUrl } from '../utils/assetUrl';
 import { VideoModal } from '../components/VideoModal';
 import { MakerLabHeroCanvas } from '../components/canvas/MakerLabHeroCanvas';
 import { LearningPathsSection } from '../components/learning/LearningPathsSection';
+import { UnamAreasProjectsSection } from '../components/portal/UnamAreasProjectsSection';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -34,7 +35,8 @@ import {
   ChevronRight,
   Sliders,
   Award,
-  GraduationCap
+  GraduationCap,
+  ShieldCheck
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -233,6 +235,15 @@ export const TestHome: React.FC = () => {
                 <span>{demoPhaseLabel}</span>
               </div>
             )}
+
+            <Link
+              to="/test/portal"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E2530] hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all border border-slate-700"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#E2A626]" />
+              <span>Portal Entidades & Control Maestro</span>
+              <ArrowRight className="w-3 h-3 text-[#E2A626]" />
+            </Link>
           </div>
 
           {/* 1.B ESCENARIO CENTRAL CON ARCOS ORBITALES, PALABRA "PUMAKER", ROBOT Y BOTONES */}
@@ -658,78 +669,8 @@ export const TestHome: React.FC = () => {
       {/* 3. RUTAS DE APRENDIZAJE GUIADAS — LEARNING LAB PUMAKER */}
       <LearningPathsSection />
 
-      {/* 4. GALERÍA DE PROYECTOS (15 PROYECTOS MAKER) */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 bg-white">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
-          <div>
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5 mb-1">
-              <FolderGit2 className="w-3.5 h-3.5 text-puma-gold" />
-              <span>03. Fichas Técnicas Reales</span>
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-puma-dark uppercase lab-reveal-title">
-              Proyectos de Creación Paso a Paso
-            </h2>
-          </div>
-          <Link
-            to="/proyectos"
-            className="text-xs font-mono font-bold text-puma-navy hover:text-amber-600 hover:underline flex items-center gap-1"
-          >
-            Ver catálogo completo (15 Proyectos) →
-          </Link>
-        </div>
-
-        {/* Galería de Proyectos */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredProjects.slice(0, 6).map((proj) => (
-            <Link
-              key={proj.id}
-              to={`/proyectos/${proj.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-puma-gold transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-1"
-            >
-              <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
-                <img
-                  src={getAssetUrl(proj.imageUrl)}
-                  alt={proj.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = getAssetUrl('images/projects/p1-sello-de-cera-impreso-en-3d-f.jpg');
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-white/95 text-puma-dark border border-slate-200 shadow-sm backdrop-blur-sm">
-                    {proj.category?.name || 'Taller Maker'}
-                  </span>
-                </div>
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-white font-medium">
-                  <span className="capitalize">{proj.level}</span>
-                  <span>{proj.estimatedTime}</span>
-                </div>
-              </div>
-
-              <div className="p-5 space-y-2 flex-grow flex flex-col justify-between">
-                <div>
-                  <h3 className="font-bold text-base text-puma-dark group-hover:text-amber-600 transition-colors line-clamp-1">
-                    {proj.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed">
-                    {proj.summary}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-mono text-[11px] line-clamp-1">
-                    {proj.software || 'Open Source'}
-                  </span>
-                  <span className="font-bold text-puma-dark group-hover:text-amber-600 flex items-center gap-1 group-hover:translate-x-1 transition-all">
-                    Abrir Guía <ArrowRight className="w-3.5 h-3.5 text-puma-gold" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* 4. PROYECTOS Y LOGROS POR LAS 4 ÁREAS DEL CONOCIMIENTO UNAM */}
+      <UnamAreasProjectsSection />
 
       {/* 5. MAKER TOOLBOX — HERRAMIENTAS INTERACTIVAS Y CALCULADORAS */}
       <section className="py-20 bg-slate-50/80 border-t border-slate-200">
