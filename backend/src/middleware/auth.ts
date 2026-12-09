@@ -2,13 +2,17 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/index.js';
 
+export interface AuthUserPayload {
+  id: string;
+  username: string;
+  email: string;
+  fullName?: string;
+  role: string;
+  entityId?: string | null;
+}
+
 export interface AuthRequest extends Request {
-  user?: {
-    id: string;
-    username: string;
-    email: string;
-    role: string;
-  };
+  user?: AuthUserPayload;
 }
 
 export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction): void => {
@@ -21,25 +25,46 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
   }
 
   try {
-    const decoded = jwt.verify(token, config.jwtSecret) as {
-      id: string;
-      username: string;
-      email: string;
-      role: string;
-    };
+    const decoded = jwt.verify(token, config.jwtSecret) as AuthUserPayload;
     req.user = decoded;
     next();
-  } catch (error) {
+  } catch {
     res.status(403).json({ success: false, message: 'Token no válido o expirado' });
   }
 };
 
 export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
   authenticateToken(req, res, () => {
-    if (req.user && req.user.role === 'admin') {
+    const role = req.user?.role;
+    if (role === 'admin' || role === 'superadmin' || role === 'entity_admin') {
       next();
     } else {
       res.status(403).json({ success: false, message: 'Permiso denegado: Se requiere rol de Administrador' });
+    }
+  });
+};
+
+export const requireSuperAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  authenticateToken(req, res, () => {
+    const role = req.user?.role;
+    if (role === 'superadmin' || role === 'admin') {
+      next();
+    } else {
+      res.status(403).json({
+        success: false,
+        message: 'Permiso denegado: Acción exclusiva del Control Maestro (Super Admin)'
+      });
+    }
+  });
+};
+
+export const requirePortalMember = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  authenticateToken(req, res, () => {
+    const role = req.user?.role;
+    if (role === 'superadmin' || role === 'admin' || role === 'entity_admin' || role === 'collaborator') {
+      next();
+    } else {
+      res.status(403).json({ success: false, message: 'Permiso denegado: Acceso restringido al portal' });
     }
   });
 };

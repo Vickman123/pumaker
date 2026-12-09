@@ -19,6 +19,9 @@ export const adminLogin = async (req: Request, res: Response): Promise<void> => 
           { email: email.toLowerCase() },
           { username: email.toLowerCase() }
         ]
+      },
+      include: {
+        entity: true
       }
     });
 
@@ -34,7 +37,14 @@ export const adminLogin = async (req: Request, res: Response): Promise<void> => 
     }
 
     const token = jwt.sign(
-      { id: admin.id, email: admin.email, username: admin.username, role: admin.role },
+      {
+        id: admin.id,
+        email: admin.email,
+        username: admin.username,
+        fullName: admin.fullName,
+        role: admin.role,
+        entityId: admin.entityId
+      },
       config.jwtSecret,
       { expiresIn: '7d' }
     );
@@ -46,7 +56,10 @@ export const adminLogin = async (req: Request, res: Response): Promise<void> => 
         id: admin.id,
         email: admin.email,
         username: admin.username,
-        role: admin.role
+        fullName: admin.fullName,
+        role: admin.role,
+        entityId: admin.entityId,
+        entity: admin.entity
       }
     });
   } catch (error: any) {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { projects15Data } from '../../data/projectsData';
+import { api } from '../../services/api';
 import {
   UNAM_AREAS,
   UnamAreaId,
@@ -33,13 +34,60 @@ const AREA_ICONS: Record<UnamAreaId, React.ReactNode> = {
 export const UnamAreasProjectsSection: React.FC = () => {
   const [selectedArea, setSelectedArea] = useState<'all' | UnamAreaId>('all');
   const [portalState, setPortalState] = useState<PortalState>(() => loadPortalState());
+  const [liveProjects, setLiveProjects] = useState<any[] | null>(null);
 
   useEffect(() => {
     setPortalState(loadPortalState());
+    api.getPortalPublicProjects().then((res) => {
+      if (res && res.success && Array.isArray(res.data?.projects)) {
+        setLiveProjects(res.data.projects);
+      }
+    });
   }, []);
 
   // Agrupar proyectos base + logros publicados por entidad en cada Área UNAM
   const getProjectsForArea = (areaId: UnamAreaId) => {
+    if (liveProjects && liveProjects.length > 0) {
+      const areaItems = liveProjects.filter((p) => Number(p.unamArea || 1) === areaId);
+      const achievements = areaItems
+        .filter((p) => p.isAchievementPublished)
+        .map((p) => ({
+          key: `live-ach-${p.id}`,
+          title: p.title,
+          summary: p.achievementDescription || p.summary,
+          imageUrl: p.imageUrl,
+          categoryLabel: p.category?.name || 'Taller Maker',
+          levelOrTeam: p.authorTeam || p.level,
+          timeOrImpact: p.impactMetric || p.estimatedTime,
+          software: p.trackingStage || 'Completado',
+          href: `/proyectos/${p.slug}`,
+          isAchievement: true,
+          entityAcronym: p.entity?.acronym || 'UNAM',
+          achievementTitle: p.achievementTitle || 'Logro Institucional',
+          achievementDescription: p.achievementDescription || p.summary
+        }));
+
+      const regular = areaItems
+        .filter((p) => !p.isAchievementPublished)
+        .map((p) => ({
+          key: `live-proj-${p.id}`,
+          title: p.title,
+          summary: p.summary,
+          imageUrl: p.imageUrl,
+          categoryLabel: p.category?.name || 'Taller Maker',
+          levelOrTeam: p.level,
+          timeOrImpact: p.estimatedTime,
+          software: p.software || 'Open Source',
+          href: `/proyectos/${p.slug}`,
+          isAchievement: false,
+          entityAcronym: p.entity?.acronym || null,
+          achievementTitle: '',
+          achievementDescription: ''
+        }));
+
+      return [...achievements, ...regular];
+    }
+
     const baseProjects = projects15Data
       .filter((p) => getUnamAreaForProject(p.id) === areaId)
       .map((p) => ({
@@ -58,7 +106,7 @@ export const UnamAreasProjectsSection: React.FC = () => {
         achievementDescription: ''
       }));
 
-    // Proyectos publicados como Logro por alguna Entidad UNAM en esta Área
+    // Proyectos publicados como Logro por alguna Entidad UNAM en esta Área (fallback local)
     const publishedAchievements = portalState.projects
       .filter((mp) => mp.unamArea === areaId && mp.isAchievementPublished)
       .map((mp) => {
@@ -88,7 +136,10 @@ export const UnamAreasProjectsSection: React.FC = () => {
       ? UNAM_AREAS
       : UNAM_AREAS.filter((a) => a.id === selectedArea);
 
-  const totalAchievements = portalState.projects.filter((p) => p.isAchievementPublished).length;
+  const totalAchievements = liveProjects
+    ? liveProjects.filter((p) => p.isAchievementPublished).length
+    : portalState.projects.filter((p) => p.isAchievementPublished).length;
+  const totalBaseCount = liveProjects ? liveProjects.length : projects15Data.length + totalAchievements;
 
   return (
     <section
@@ -142,7 +193,7 @@ export const UnamAreasProjectsSection: React.FC = () => {
           <Sparkles className="w-3.5 h-3.5 text-[#E2A626]" />
           <span>Todas las Áreas UNAM (4)</span>
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E2A626] text-[#1E2530] font-black">
-            {projects15Data.length + totalAchievements}
+            {totalBaseCount}
           </span>
         </button>
 

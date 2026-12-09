@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { api } from '../services/api';
 import {
   UNAM_AREAS,
   UnamAreaId,
   PortalState,
-  PortalRole,
   PortalEntity,
   PortalSpaceOrWorkshop,
   PortalBooking,
@@ -25,9 +25,6 @@ import {
   BarChart3,
   LogOut,
   Plus,
-  CheckCircle2,
-  Clock,
-  Users,
   ArrowLeft,
   Sparkles,
   RefreshCw,
@@ -37,19 +34,95 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  SlidersHorizontal
+  UserPlus,
+  Users,
+  Database,
+  WifiOff,
+  CheckCircle2
 } from 'lucide-react';
 
-type PortalTab = 'kpis' | 'entidades' | 'espacios' | 'seguimiento' | 'subir';
+type PortalTab = 'kpis' | 'entidades' | 'usuarios' | 'espacios' | 'seguimiento' | 'subir';
 
 interface PortalSession {
-  role: PortalRole;
+  id: string;
+  role: string; // 'superadmin' | 'admin' | 'entity_admin' | 'collaborator'
   entityId: string | null;
   userName: string;
   email: string;
+  token: string;
+  isLiveBackend: boolean;
 }
 
-const SESSION_STORAGE_KEY = 'pumaker_portal_test_session_v1';
+interface PortalUserRecord {
+  id: string;
+  username: string;
+  email: string;
+  fullName: string;
+  role: string;
+  entityId?: string | null;
+  entity?: { id: string; acronym: string; name: string } | null;
+}
+
+const SESSION_STORAGE_KEY = 'pumaker_portal_test_session_v2';
+
+const TEST_ACCOUNTS = [
+  {
+    label: 'Super Admin · Control Maestro',
+    badge: 'SUPER ADMIN',
+    email: 'superadmin@pumaker.unam.mx',
+    pass: 'SuperAdmin2026!',
+    desc: 'Control total: crear entidades, usuarios, KPIs globales, logros',
+    isMaster: true
+  },
+  {
+    label: 'Admin General PUMAKER',
+    badge: 'ADMIN GLOBAL',
+    email: 'admin@pumaker.unam.mx',
+    pass: 'Pumaker2026!AdminSecure',
+    desc: 'Acceso maestro global al portal y administración general',
+    isMaster: true
+  },
+  {
+    label: 'Admin Entidad · FAD (Área 4)',
+    badge: 'ENTITY ADMIN',
+    email: 'admin.fad@pumaker.unam.mx',
+    pass: 'AdminFad2026!',
+    desc: 'Talleres, proyectos y logros de Artes y Diseño',
+    isMaster: false
+  },
+  {
+    label: 'Admin Entidad · FI (Área 1)',
+    badge: 'ENTITY ADMIN',
+    email: 'admin.fi@pumaker.unam.mx',
+    pass: 'AdminFi2026!',
+    desc: 'Robótica, Ingeniería, seguimiento y agenda',
+    isMaster: false
+  },
+  {
+    label: 'Admin Entidad · FQ (Área 2)',
+    badge: 'ENTITY ADMIN',
+    email: 'admin.fq@pumaker.unam.mx',
+    pass: 'AdminFq2026!',
+    desc: 'BioMaker, química y salud',
+    isMaster: false
+  },
+  {
+    label: 'Admin Entidad · FCPyS (Área 3)',
+    badge: 'ENTITY ADMIN',
+    email: 'admin.fcpys@pumaker.unam.mx',
+    pass: 'AdminFcpys2026!',
+    desc: 'Innovación social y laboratorios ciudadanos',
+    isMaster: false
+  },
+  {
+    label: 'Colaborador Maker (FI)',
+    badge: 'COLABORADOR',
+    email: 'colaborador@pumaker.unam.mx',
+    pass: 'MakerColab2026!',
+    desc: 'Subir proyectos y registrar avances de seguimiento',
+    isMaster: false
+  }
+];
 
 const PRESET_PROJECT_IMAGES = [
   { label: 'Impresión 3D · Brazo Protésico', url: 'images/projects/p5-brazo-protesico-unlimbited-e.jpg' },
@@ -63,9 +136,15 @@ const PRESET_PROJECT_IMAGES = [
 
 const STAGES: TrackingStage[] = ['Idea', 'Prototipado', 'Validación', 'Completado'];
 
+const isMasterRole = (role?: string) => role === 'superadmin' || role === 'admin';
+
 export const TestPortal: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [state, setState] = useState<PortalState>(() => loadPortalState());
+  const [portalUsers, setPortalUsers] = useState<PortalUserRecord[]>([]);
+  const [backendOnline, setBackendOnline] = useState<boolean>(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
   const [session, setSession] = useState<PortalSession | null>(() => {
     try {
       const raw = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -75,10 +154,10 @@ export const TestPortal: React.FC = () => {
     }
   });
 
-  // Tab activa desde ?tab=
   const rawTab = searchParams.get('tab');
-  const initialTab: PortalTab =
+  const resolvedTab: PortalTab =
     rawTab === 'entidades' ||
+    rawTab === 'usuarios' ||
     rawTab === 'espacios' ||
     rawTab === 'seguimiento' ||
     rawTab === 'subir' ||
@@ -88,28 +167,108 @@ export const TestPortal: React.FC = () => {
       ? 'subir'
       : 'kpis';
 
-  const [activeTab, setActiveTab] = useState<PortalTab>(initialTab);
+  const [activeTab, setActiveTab] = useState<PortalTab>(resolvedTab);
 
   useEffect(() => {
-    if (rawTab === 'logros') setActiveTab('subir');
-    else if (
-      rawTab === 'entidades' ||
-      rawTab === 'espacios' ||
-      rawTab === 'seguimiento' ||
-      rawTab === 'subir' ||
-      rawTab === 'kpis'
-    ) {
-      setActiveTab(rawTab);
-    }
-  }, [rawTab]);
+    setActiveTab(resolvedTab);
+  }, [resolvedTab]);
 
   const switchTab = (tab: PortalTab) => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
 
-  // Persistir estado del portal en localStorage
-  const updatePortalState = (updater: (prev: PortalState) => PortalState) => {
+  const notify = (msg: string) => {
+    setStatusNotice(msg);
+    setTimeout(() => setStatusNotice(null), 3500);
+  };
+
+  // Cargar datos en vivo desde localhost backend cuando existe token válido
+  const syncFromBackend = useCallback(async (token: string) => {
+    const res = await api.getPortalOverview(token);
+    if (res && res.success && res.data) {
+      setBackendOnline(true);
+      const d = res.data;
+      const mappedProjects: PortalManagedProject[] = (d.projects || []).map((p: any) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        entityId: p.entityId || '',
+        unamArea: (Number(p.unamArea) || 1) as UnamAreaId,
+        makerCategory: p.category?.name || 'Taller Maker',
+        summary: p.summary,
+        authorTeam: p.authorTeam || 'Equipo UNAM',
+        stage: (p.trackingStage as TrackingStage) || 'Completado',
+        progressPct: Number(p.progressPct ?? 100),
+        isAchievementPublished: Boolean(p.isAchievementPublished),
+        achievementTitle: p.achievementTitle || '',
+        achievementDescription: p.achievementDescription || '',
+        impactMetric: p.impactMetric || '',
+        imageUrl: p.imageUrl,
+        updatedAt: (p.updatedAt || '').slice(0, 10)
+      }));
+
+      const mappedEntities: PortalEntity[] = (d.entities || []).map((e: any) => ({
+        id: e.id,
+        name: e.name,
+        acronym: e.acronym,
+        unamArea: (Number(e.unamArea) || 1) as UnamAreaId,
+        campus: e.campus,
+        adminEmail: e.adminEmail,
+        coordinator: e.coordinatorName || 'Coordinación Maker',
+        active: Boolean(e.active),
+        annualProjectGoal: Number(e.annualProjectGoal || 12),
+        annualWorkshopGoal: Number(e.annualWorkshopGoal || 16),
+        createdAt: (e.createdAt || '').slice(0, 10)
+      }));
+
+      const mappedSpaces: PortalSpaceOrWorkshop[] = (d.spaces || []).map((s: any) => ({
+        id: s.id,
+        entityId: s.entityId,
+        kind: s.kind === 'espacio' ? 'espacio' : 'taller',
+        title: s.title,
+        equipment: s.equipment,
+        capacity: Number(s.capacity || 15),
+        schedule: s.schedule,
+        modality: s.modality || 'Presencial',
+        status: s.status || 'Disponible'
+      }));
+
+      const mappedBookings: PortalBooking[] = (d.bookings || []).map((b: any) => ({
+        id: b.id,
+        spaceId: b.spaceId,
+        entityId: b.entityId,
+        requesterName: b.requesterName,
+        requesterEmail: b.requesterEmail,
+        date: b.date,
+        timeSlot: b.timeSlot,
+        attendees: Number(b.attendees || 1),
+        purpose: b.purpose,
+        status: b.status || 'Confirmada'
+      }));
+
+      setState({
+        entities: mappedEntities,
+        spaces: mappedSpaces,
+        bookings: mappedBookings,
+        projects: mappedProjects
+      });
+      if (Array.isArray(d.users)) {
+        setPortalUsers(d.users);
+      }
+      return true;
+    }
+    setBackendOnline(false);
+    return false;
+  }, []);
+
+  useEffect(() => {
+    if (session?.token && session.token !== 'local_demo_token') {
+      syncFromBackend(session.token);
+    }
+  }, [session?.token, syncFromBackend]);
+
+  const updateLocalState = (updater: (prev: PortalState) => PortalState) => {
     setState((prev) => {
       const next = updater(prev);
       savePortalState(next);
@@ -117,69 +276,101 @@ export const TestPortal: React.FC = () => {
     });
   };
 
-  // Login Form States
-  const [loginEmail, setLoginEmail] = useState('maestro@pumaker.unam.mx');
-  const [loginPass, setLoginPass] = useState('Maestro2026!');
+  // === LOGIN HANDLERS ===
+  const [loginEmail, setLoginEmail] = useState('superadmin@pumaker.unam.mx');
+  const [loginPass, setLoginPass] = useState('SuperAdmin2026!');
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async (email: string, password: string) => {
+    setIsLoggingIn(true);
     setLoginError(null);
-    const emailLower = loginEmail.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
 
-    if (emailLower === 'maestro@pumaker.unam.mx' || emailLower === 'admin@pumaker.unam.mx') {
+    // 1. Intentar autenticar contra el Backend Real en Localhost (/api/portal/login)
+    const apiRes = await api.portalLogin({ email: cleanEmail, password });
+
+    if (apiRes && apiRes.isLiveBackend) {
+      if (apiRes.success && apiRes.token && apiRes.user) {
+        const u = apiRes.user;
+        const newSession: PortalSession = {
+          id: u.id,
+          role: u.role,
+          entityId: u.entityId || null,
+          userName: u.fullName || u.username,
+          email: u.email,
+          token: apiRes.token,
+          isLiveBackend: true
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
+        setSession(newSession);
+        setBackendOnline(true);
+        await syncFromBackend(apiRes.token);
+        setIsLoggingIn(false);
+        return;
+      } else {
+        setLoginError(apiRes.message || 'Credenciales inválidas en el servidor.');
+        setIsLoggingIn(false);
+        return;
+      }
+    }
+
+    // 2. Fallback si se está probando en GitHub Pages sin servidor backend
+    const matchedTest = TEST_ACCOUNTS.find((a) => a.email.toLowerCase() === cleanEmail);
+    const matchedEntity = state.entities.find((e) => e.adminEmail.toLowerCase() === cleanEmail);
+
+    if (matchedTest) {
+      const entityMapByEmail: Record<string, string> = {
+        'admin.fad@pumaker.unam.mx': 'ent-fad',
+        'admin.fi@pumaker.unam.mx': 'ent-fi',
+        'admin.fq@pumaker.unam.mx': 'ent-fq',
+        'admin.fcpys@pumaker.unam.mx': 'ent-fcpys',
+        'colaborador@pumaker.unam.mx': 'ent-fi'
+      };
       const newSession: PortalSession = {
-        role: 'MASTER_ADMIN',
-        entityId: null,
-        userName: 'Control Maestro PC PUMA',
-        email: emailLower
+        id: 'local-' + cleanEmail,
+        role: matchedTest.isMaster
+          ? 'superadmin'
+          : cleanEmail.startsWith('colaborador')
+          ? 'collaborator'
+          : 'entity_admin',
+        entityId: entityMapByEmail[cleanEmail] || null,
+        userName: matchedTest.label,
+        email: cleanEmail,
+        token: 'local_demo_token',
+        isLiveBackend: false
       };
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
       setSession(newSession);
+      setBackendOnline(false);
+      setIsLoggingIn(false);
       return;
     }
 
-    const foundEntity = state.entities.find(
-      (ent) => ent.adminEmail.toLowerCase() === emailLower
-    );
-    if (foundEntity) {
+    if (matchedEntity) {
       const newSession: PortalSession = {
-        role: 'ENTITY_ADMIN',
-        entityId: foundEntity.id,
-        userName: foundEntity.coordinator,
-        email: foundEntity.adminEmail
+        id: 'local-' + matchedEntity.id,
+        role: 'entity_admin',
+        entityId: matchedEntity.id,
+        userName: matchedEntity.coordinator,
+        email: matchedEntity.adminEmail,
+        token: 'local_demo_token',
+        isLiveBackend: false
       };
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
       setSession(newSession);
+      setBackendOnline(false);
+      setIsLoggingIn(false);
       return;
     }
 
-    setLoginError(
-      'Correo no reconocido. Usa los accesos rápidos de demostración o el correo de una entidad creada.'
-    );
+    setLoginError('Usuario no encontrado. Utiliza las cuentas de prueba disponibles.');
+    setIsLoggingIn(false);
   };
 
-  const quickLoginMaster = () => {
-    const newSession: PortalSession = {
-      role: 'MASTER_ADMIN',
-      entityId: null,
-      userName: 'Control Maestro PC PUMA',
-      email: 'maestro@pumaker.unam.mx'
-    };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
-    setSession(newSession);
-  };
-
-  const quickLoginEntity = (ent: PortalEntity) => {
-    const newSession: PortalSession = {
-      role: 'ENTITY_ADMIN',
-      entityId: ent.id,
-      userName: ent.coordinator,
-      email: ent.adminEmail
-    };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
-    setSession(newSession);
-    if (activeTab === 'entidades') switchTab('kpis');
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin(loginEmail, loginPass);
   };
 
   const handleLogout = () => {
@@ -187,55 +378,27 @@ export const TestPortal: React.FC = () => {
     setSession(null);
   };
 
-  // --- FORMS STATE ---
-  // 1. Crear Entidad (Control Maestro)
+  // === FORM STATES ===
   const [newEnt, setNewEnt] = useState({
     name: '',
     acronym: '',
     unamArea: 1 as UnamAreaId,
     campus: 'Ciudad Universitaria',
-    coordinator: '',
+    coordinatorName: '',
     adminEmail: '',
+    adminPassword: 'PumakerEntity2026!',
     annualProjectGoal: 12,
     annualWorkshopGoal: 16
   });
 
-  const handleCreateEntity = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newEnt.name.trim() || !newEnt.acronym.trim()) return;
-    const id = `ent-${Date.now()}`;
-    const created: PortalEntity = {
-      id,
-      name: newEnt.name.trim(),
-      acronym: newEnt.acronym.trim().toUpperCase(),
-      unamArea: newEnt.unamArea,
-      campus: newEnt.campus.trim() || 'UNAM',
-      coordinator: newEnt.coordinator.trim() || 'Coordinación Maker',
-      adminEmail:
-        newEnt.adminEmail.trim() ||
-        `maker@${newEnt.acronym.trim().toLowerCase()}.unam.mx`,
-      active: true,
-      annualProjectGoal: Number(newEnt.annualProjectGoal) || 10,
-      annualWorkshopGoal: Number(newEnt.annualWorkshopGoal) || 12,
-      createdAt: new Date().toISOString().slice(0, 10)
-    };
-    updatePortalState((prev) => ({
-      ...prev,
-      entities: [created, ...prev.entities]
-    }));
-    setNewEnt({
-      name: '',
-      acronym: '',
-      unamArea: 1,
-      campus: 'Ciudad Universitaria',
-      coordinator: '',
-      adminEmail: '',
-      annualProjectGoal: 12,
-      annualWorkshopGoal: 16
-    });
-  };
+  const [newUserForm, setNewUserForm] = useState({
+    fullName: '',
+    email: '',
+    password: 'PumakerUser2026!',
+    role: 'entity_admin',
+    entityId: state.entities[0]?.id || ''
+  });
 
-  // 2. Crear Espacio/Taller & Agendar
   const [newSpace, setNewSpace] = useState({
     entityId: state.entities[0]?.id || 'ent-fad',
     kind: 'taller' as 'espacio' | 'taller',
@@ -247,7 +410,7 @@ export const TestPortal: React.FC = () => {
   });
 
   const [newBooking, setNewBooking] = useState({
-    spaceId: state.spaces[0]?.id || 'spc-1',
+    spaceId: state.spaces[0]?.id || '',
     requesterName: '',
     requesterEmail: '',
     date: '2026-12-15',
@@ -256,59 +419,23 @@ export const TestPortal: React.FC = () => {
     purpose: ''
   });
 
-  const handleCreateSpace = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newSpace.title.trim()) return;
-    const targetEnt =
-      session?.role === 'ENTITY_ADMIN' && session.entityId
-        ? session.entityId
-        : newSpace.entityId;
-    const sp: PortalSpaceOrWorkshop = {
-      id: `spc-${Date.now()}`,
-      entityId: targetEnt,
-      kind: newSpace.kind,
-      title: newSpace.title.trim(),
-      equipment: newSpace.equipment.trim() || 'Equipamiento Maker PC PUMA',
-      capacity: Number(newSpace.capacity) || 15,
-      schedule: newSpace.schedule,
-      modality: newSpace.modality,
-      status: 'Disponible'
-    };
-    updatePortalState((prev) => ({
-      ...prev,
-      spaces: [sp, ...prev.spaces]
-    }));
-    setNewSpace({ ...newSpace, title: '', equipment: '' });
-  };
+  useEffect(() => {
+    if (state.spaces.length > 0 && !state.spaces.some((s) => s.id === newBooking.spaceId)) {
+      setNewBooking((b) => ({ ...b, spaceId: state.spaces[0].id }));
+    }
+    if (state.entities.length > 0 && !state.entities.some((e) => e.id === newSpace.entityId)) {
+      setNewSpace((s) => ({ ...s, entityId: state.entities[0].id }));
+    }
+    if (state.entities.length > 0 && !newUserForm.entityId) {
+      setNewUserForm((u) => ({ ...u, entityId: state.entities[0].id }));
+    }
+  }, [state.spaces, state.entities, newBooking.spaceId, newSpace.entityId, newUserForm.entityId]);
 
-  const handleCreateBooking = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newBooking.requesterName.trim() || !newBooking.purpose.trim()) return;
-    const spaceObj = state.spaces.find((s) => s.id === newBooking.spaceId);
-    const bkg: PortalBooking = {
-      id: `bkg-${Date.now()}`,
-      spaceId: newBooking.spaceId,
-      entityId: spaceObj?.entityId || session?.entityId || state.entities[0].id,
-      requesterName: newBooking.requesterName.trim(),
-      requesterEmail: newBooking.requesterEmail.trim() || 'comunidad@unam.mx',
-      date: newBooking.date,
-      timeSlot: newBooking.timeSlot,
-      attendees: Number(newBooking.attendees) || 1,
-      purpose: newBooking.purpose.trim(),
-      status: 'Confirmada'
-    };
-    updatePortalState((prev) => ({
-      ...prev,
-      bookings: [bkg, ...prev.bookings]
-    }));
-    setNewBooking({ ...newBooking, requesterName: '', requesterEmail: '', purpose: '' });
-  };
-
-  // 3. Subir Proyecto y Publicar Logro
   const [newProj, setNewProj] = useState({
     title: '',
-    entityId: session?.entityId || state.entities[0]?.id || 'ent-fad',
+    entityId: session?.entityId || state.entities[0]?.id || '',
     unamArea: 1 as UnamAreaId,
+    categorySlug: 'impresion-3d',
     makerCategory: 'Impresión 3D',
     authorTeam: '',
     summary: '',
@@ -322,23 +449,182 @@ export const TestPortal: React.FC = () => {
   });
 
   useEffect(() => {
-    if (session?.role === 'ENTITY_ADMIN' && session.entityId) {
+    if (session && !isMasterRole(session.role) && session.entityId) {
       const ent = state.entities.find((e) => e.id === session.entityId);
       setNewProj((p) => ({
         ...p,
         entityId: session.entityId!,
         unamArea: ent?.unamArea || p.unamArea
       }));
+    } else if (state.entities.length > 0 && !newProj.entityId) {
+      setNewProj((p) => ({ ...p, entityId: state.entities[0].id }));
     }
-  }, [session, state.entities]);
+  }, [session, state.entities, newProj.entityId]);
 
-  const handleCreateProject = (e: React.FormEvent) => {
+  // === MUTATIONS ===
+  const handleCreateEntity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEnt.name.trim() || !newEnt.acronym.trim()) return;
+
+    if (backendOnline && session?.token) {
+      const res = await api.createPortalEntity(newEnt, session.token);
+      if (res && res.success) {
+        await syncFromBackend(session.token);
+        notify(`Entidad ${newEnt.acronym.toUpperCase()} creada en base de datos + usuario admin generado.`);
+        setNewEnt({
+          name: '',
+          acronym: '',
+          unamArea: 1,
+          campus: 'Ciudad Universitaria',
+          coordinatorName: '',
+          adminEmail: '',
+          adminPassword: 'PumakerEntity2026!',
+          annualProjectGoal: 12,
+          annualWorkshopGoal: 16
+        });
+        return;
+      }
+    }
+
+    const created: PortalEntity = {
+      id: `ent-${Date.now()}`,
+      name: newEnt.name.trim(),
+      acronym: newEnt.acronym.trim().toUpperCase(),
+      unamArea: newEnt.unamArea,
+      campus: newEnt.campus.trim() || 'UNAM',
+      coordinator: newEnt.coordinatorName.trim() || 'Coordinación Maker',
+      adminEmail:
+        newEnt.adminEmail.trim() ||
+        `admin.${newEnt.acronym.trim().toLowerCase()}@pumaker.unam.mx`,
+      active: true,
+      annualProjectGoal: Number(newEnt.annualProjectGoal) || 10,
+      annualWorkshopGoal: Number(newEnt.annualWorkshopGoal) || 12,
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    updateLocalState((prev) => ({ ...prev, entities: [created, ...prev.entities] }));
+    notify(`Entidad ${created.acronym} agregada (modo local).`);
+  };
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUserForm.email.trim() || !newUserForm.password.trim()) return;
+    if (backendOnline && session?.token) {
+      const res = await api.createPortalUser(newUserForm, session.token);
+      if (res && res.success) {
+        await syncFromBackend(session.token);
+        notify(`Usuario ${newUserForm.email} (${newUserForm.role}) creado en base de datos.`);
+        setNewUserForm({
+          fullName: '',
+          email: '',
+          password: 'PumakerUser2026!',
+          role: 'entity_admin',
+          entityId: state.entities[0]?.id || ''
+        });
+        return;
+      } else if (res && res.message) {
+        notify(`Error: ${res.message}`);
+      }
+    }
+  };
+
+  const handleCreateSpace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSpace.title.trim()) return;
+    const targetEnt =
+      session && !isMasterRole(session.role) && session.entityId
+        ? session.entityId
+        : newSpace.entityId;
+
+    if (backendOnline && session?.token) {
+      const res = await api.createPortalSpace({ ...newSpace, entityId: targetEnt }, session.token);
+      if (res && res.success) {
+        await syncFromBackend(session.token);
+        notify('Nuevo espacio/taller registrado en SQLite.');
+        setNewSpace({ ...newSpace, title: '', equipment: '' });
+        return;
+      }
+    }
+
+    const sp: PortalSpaceOrWorkshop = {
+      id: `spc-${Date.now()}`,
+      entityId: targetEnt,
+      kind: newSpace.kind,
+      title: newSpace.title.trim(),
+      equipment: newSpace.equipment.trim() || 'Equipamiento Maker PC PUMA',
+      capacity: Number(newSpace.capacity) || 15,
+      schedule: newSpace.schedule,
+      modality: newSpace.modality,
+      status: 'Disponible'
+    };
+    updateLocalState((prev) => ({ ...prev, spaces: [sp, ...prev.spaces] }));
+    setNewSpace({ ...newSpace, title: '', equipment: '' });
+  };
+
+  const handleCreateBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newBooking.requesterName.trim() || !newBooking.purpose.trim()) return;
+
+    if (backendOnline && session?.token) {
+      const res = await api.createPortalBooking(newBooking);
+      if (res && res.success) {
+        await syncFromBackend(session.token);
+        notify('Reservación guardada en agenda.');
+        setNewBooking({ ...newBooking, requesterName: '', requesterEmail: '', purpose: '' });
+        return;
+      }
+    }
+
+    const spaceObj = state.spaces.find((s) => s.id === newBooking.spaceId);
+    const bkg: PortalBooking = {
+      id: `bkg-${Date.now()}`,
+      spaceId: newBooking.spaceId,
+      entityId: spaceObj?.entityId || session?.entityId || state.entities[0]?.id || '',
+      requesterName: newBooking.requesterName.trim(),
+      requesterEmail: newBooking.requesterEmail.trim() || 'comunidad@unam.mx',
+      date: newBooking.date,
+      timeSlot: newBooking.timeSlot,
+      attendees: Number(newBooking.attendees) || 1,
+      purpose: newBooking.purpose.trim(),
+      status: 'Confirmada'
+    };
+    updateLocalState((prev) => ({ ...prev, bookings: [bkg, ...prev.bookings] }));
+    setNewBooking({ ...newBooking, requesterName: '', requesterEmail: '', purpose: '' });
+  };
+
+  const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProj.title.trim() || !newProj.summary.trim()) return;
     const entityId =
-      session?.role === 'ENTITY_ADMIN' && session.entityId
+      session && !isMasterRole(session.role) && session.entityId
         ? session.entityId
         : newProj.entityId;
+
+    if (backendOnline && session?.token) {
+      const res = await api.createPortalProject(
+        {
+          ...newProj,
+          entityId,
+          isAchievementPublished: newProj.publishAsAchievement
+        },
+        session.token
+      );
+      if (res && res.success) {
+        await syncFromBackend(session.token);
+        notify('Proyecto guardado en la base de datos.');
+        setNewProj({
+          ...newProj,
+          title: '',
+          authorTeam: '',
+          summary: '',
+          achievementTitle: '',
+          achievementDescription: '',
+          impactMetric: '',
+          publishAsAchievement: false
+        });
+        return;
+      }
+    }
+
     const created: PortalManagedProject = {
       id: `mp-${Date.now()}`,
       title: newProj.title.trim(),
@@ -360,43 +646,82 @@ export const TestPortal: React.FC = () => {
       imageUrl: newProj.imageUrl,
       updatedAt: new Date().toISOString().slice(0, 10)
     };
-    updatePortalState((prev) => ({
-      ...prev,
-      projects: [created, ...prev.projects]
-    }));
-    setNewProj({
-      ...newProj,
-      title: '',
-      authorTeam: '',
-      summary: '',
-      achievementTitle: '',
-      achievementDescription: '',
-      impactMetric: '',
-      publishAsAchievement: false
-    });
+    updateLocalState((prev) => ({ ...prev, projects: [created, ...prev.projects] }));
   };
 
-  // Filtros de visibilidad según Rol (Control Maestro ve todo, Entidad ve lo suyo)
+  const handleTrackingChange = async (
+    projId: string,
+    trackingStage: TrackingStage,
+    progressPct: number
+  ) => {
+    updateLocalState((prev) => ({
+      ...prev,
+      projects: prev.projects.map((item) =>
+        item.id === projId ? { ...item, stage: trackingStage, progressPct } : item
+      )
+    }));
+
+    if (backendOnline && session?.token) {
+      await api.updatePortalProjectTracking(
+        projId,
+        { trackingStage, progressPct },
+        session.token
+      );
+    }
+  };
+
+  const handleAchievementPatch = async (
+    projId: string,
+    patch: Partial<PortalManagedProject>
+  ) => {
+    updateLocalState((prev) => ({
+      ...prev,
+      projects: prev.projects.map((item) =>
+        item.id === projId ? { ...item, ...patch } : item
+      )
+    }));
+
+    if (backendOnline && session?.token) {
+      await api.updatePortalProjectAchievement(
+        projId,
+        {
+          ...(patch.isAchievementPublished !== undefined
+            ? { isAchievementPublished: patch.isAchievementPublished }
+            : {}),
+          ...(patch.achievementTitle !== undefined
+            ? { achievementTitle: patch.achievementTitle }
+            : {}),
+          ...(patch.achievementDescription !== undefined
+            ? { achievementDescription: patch.achievementDescription }
+            : {}),
+          ...(patch.impactMetric !== undefined ? { impactMetric: patch.impactMetric } : {})
+        },
+        session.token
+      );
+    }
+  };
+
   const currentEntity = session?.entityId
     ? state.entities.find((e) => e.id === session.entityId) || null
     : null;
 
+  const isMaster = isMasterRole(session?.role);
+
   const scopedProjects = useMemo(() => {
-    if (!session || session.role === 'MASTER_ADMIN') return state.projects;
+    if (!session || isMaster) return state.projects;
     return state.projects.filter((p) => p.entityId === session.entityId);
-  }, [state.projects, session]);
+  }, [state.projects, session, isMaster]);
 
   const scopedSpaces = useMemo(() => {
-    if (!session || session.role === 'MASTER_ADMIN') return state.spaces;
+    if (!session || isMaster) return state.spaces;
     return state.spaces.filter((s) => s.entityId === session.entityId);
-  }, [state.spaces, session]);
+  }, [state.spaces, session, isMaster]);
 
   const scopedBookings = useMemo(() => {
-    if (!session || session.role === 'MASTER_ADMIN') return state.bookings;
+    if (!session || isMaster) return state.bookings;
     return state.bookings.filter((b) => b.entityId === session.entityId);
-  }, [state.bookings, session]);
+  }, [state.bookings, session, isMaster]);
 
-  // Cálculos de KPIs en vivo
   const kpiStats = useMemo(() => {
     const activeEntities = state.entities.filter((e) => e.active).length;
     const totalProjs = scopedProjects.length;
@@ -425,7 +750,8 @@ export const TestPortal: React.FC = () => {
   const exportKpisJson = () => {
     const report = {
       generatedAt: new Date().toISOString(),
-      scope: session?.role === 'MASTER_ADMIN' ? 'UNAM Global (Control Maestro)' : currentEntity?.name,
+      source: backendOnline ? 'Localhost API (SQLite + Prisma)' : 'Modo Demo Local',
+      scope: isMaster ? 'UNAM Global (Control Maestro)' : currentEntity?.name,
       kpis: kpiStats,
       entities: state.entities,
       projects: scopedProjects,
@@ -444,8 +770,8 @@ export const TestPortal: React.FC = () => {
   if (!session) {
     return (
       <div className="min-h-[82vh] bg-gradient-to-b from-[#F7F8FA] via-white to-slate-50 py-12 px-4 flex flex-col items-center justify-center">
-        <div className="w-full max-w-4xl space-y-6">
-          <div className="flex items-center justify-between">
+        <div className="w-full max-w-5xl space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/test"
               className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#1E2530] bg-white px-4 py-2 rounded-full border border-slate-200 shadow-xs"
@@ -454,23 +780,23 @@ export const TestPortal: React.FC = () => {
               <span>Volver a /test</span>
             </Link>
             <span className="text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full bg-amber-100 text-[#9E6E00] border border-amber-300">
-              PROTOTIPO PORTAL INSTITUCIONAL · /test/portal
+              PORTAL INSTITUCIONAL · CONTROL MAESTRO & ENTIDADES UNAM
             </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Formulario de Acceso */}
-            <div className="lg:col-span-6 bg-white p-8 rounded-3xl border border-slate-200/90 shadow-lg space-y-6 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-white p-8 rounded-3xl border border-slate-200/90 shadow-lg space-y-6 flex flex-col justify-between">
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-[#D9A027]">
                   <ShieldCheck className="w-4 h-4 text-[#E2A626]" />
-                  <span>Gestión Multi-Entidad · UNAM</span>
+                  <span>Autenticación RBAC · UNAM</span>
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-[#1E2530]">
                   Portal Control Maestro & Entidades
                 </h1>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Inicia sesión como administrador maestro de PC PUMA o como coordinador de una entidad académica para agendar espacios, dar seguimiento a proyectos, publicar logros y medir KPIs.
+                  Ingresa con cualquiera de los usuarios de prueba (Super Admin, Admin General, Coordinador de Entidad o Colaborador) para gestionar espacios, seguimiento, logros y KPIs.
                 </p>
               </div>
 
@@ -483,7 +809,7 @@ export const TestPortal: React.FC = () => {
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Correo Institucional UNAM
+                    Correo Institucional
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -515,72 +841,58 @@ export const TestPortal: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-full bg-[#E2A626] hover:bg-[#d5981d] text-[#1E2530] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  disabled={isLoggingIn}
+                  className="w-full py-3 rounded-full bg-[#E2A626] hover:bg-[#d5981d] text-[#1E2530] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-60"
                 >
                   <Lock className="w-4 h-4" />
-                  <span>Ingresar al Portal</span>
+                  <span>{isLoggingIn ? 'Autenticando...' : 'Ingresar al Portal'}</span>
                 </button>
               </form>
             </div>
 
-            {/* Accesos Rápidos de Demostración */}
-            <div className="lg:col-span-6 bg-[#1E2530] text-white p-8 rounded-3xl shadow-xl space-y-5 flex flex-col justify-between">
-              <div className="space-y-2">
+            {/* Cuentas de Prueba Sembradas en Base de Datos */}
+            <div className="lg:col-span-7 bg-[#1E2530] text-white p-7 sm:p-8 rounded-3xl shadow-xl space-y-5 flex flex-col justify-between">
+              <div className="space-y-1.5">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#E2A626] font-bold">
-                  Demo Interactiva en 1 Clic
+                  Usuarios de Prueba Sembrados (Acceso en 1 Clic)
                 </span>
-                <h2 className="text-xl font-black">Prueba ambos perfiles de gestión</h2>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Todos los cambios (entidades creadas, talleres agendados, proyectos subidos y logros) se guardan localmente en tu navegador para pruebas antes de conectar el backend.
+                <h2 className="text-xl font-black">Roles disponibles en el Portal</h2>
+                <p className="text-xs text-slate-300">
+                  En <strong>localhost</strong> se autentican vía JWT real contra SQLite + Prisma. Haz clic en cualquier perfil para entrar directamente:
                 </p>
               </div>
 
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  onClick={quickLoginMaster}
-                  className="w-full p-4 rounded-2xl bg-gradient-to-r from-[#E2A626] to-[#d5981d] text-[#1E2530] text-left flex items-center justify-between hover:brightness-105 transition-all shadow-md cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 font-black text-sm">
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>Entrar como Control Maestro (PC PUMA)</span>
-                    </div>
-                    <span className="text-[11px] font-medium opacity-90 block mt-0.5">
-                      Crear entidades · KPIs globales · Gestión completa de las 4 Áreas UNAM
-                    </span>
-                  </div>
-                  <Sparkles className="w-5 h-5 shrink-0" />
-                </button>
-
-                <div className="pt-2 space-y-2">
-                  <span className="text-[11px] font-mono text-slate-400 uppercase block">
-                    O ingresar como Entidad Académica:
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto pr-1">
-                    {state.entities.map((ent) => (
-                      <button
-                        key={ent.id}
-                        type="button"
-                        onClick={() => quickLoginEntity(ent)}
-                        className="p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-left transition-all cursor-pointer"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[370px] overflow-y-auto pr-1">
+                {TEST_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => performLogin(acc.email, acc.pass)}
+                    className={`p-3.5 rounded-2xl text-left transition-all cursor-pointer border ${
+                      acc.isMaster
+                        ? 'bg-gradient-to-br from-[#E2A626]/20 to-amber-500/10 border-[#E2A626]/60 hover:border-[#E2A626]'
+                        : 'bg-white/5 hover:bg-white/10 border-white/15'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[9px] font-mono font-black px-2 py-0.5 rounded-full ${
+                          acc.isMaster
+                            ? 'bg-[#E2A626] text-[#1E2530]'
+                            : 'bg-white/15 text-slate-200'
+                        }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-black text-xs text-[#E2A626]">{ent.acronym}</span>
-                          <span className="text-[10px] font-mono text-slate-300">
-                            Área {ent.unamArea}
-                          </span>
-                        </div>
-                        <span className="text-xs font-semibold block truncate mt-0.5">
-                          {ent.name}
-                        </span>
-                        <span className="text-[10px] text-slate-400 block truncate">
-                          {ent.adminEmail}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                        {acc.badge}
+                      </span>
+                      <Sparkles className="w-3.5 h-3.5 text-[#E2A626] shrink-0" />
+                    </div>
+                    <div className="font-bold text-xs text-white mt-1.5">{acc.label}</div>
+                    <div className="text-[10px] text-slate-300 mt-0.5 line-clamp-1">{acc.desc}</div>
+                    <div className="text-[10px] font-mono text-amber-200/90 mt-1.5 truncate">
+                      {acc.email} · {acc.pass}
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -606,21 +918,40 @@ export const TestPortal: React.FC = () => {
               </Link>
               <span
                 className={`text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full ${
-                  session.role === 'MASTER_ADMIN'
+                  isMaster
                     ? 'bg-[#E2A626] text-[#1E2530]'
                     : 'bg-blue-500/20 text-blue-200 border border-blue-400/30'
                 }`}
               >
-                {session.role === 'MASTER_ADMIN'
-                  ? 'CONTROL MAESTRO · PC PUMA UNAM'
-                  : `ENTIDAD · ${currentEntity?.acronym || 'UNAM'}`}
+                {isMaster
+                  ? 'SUPER ADMIN · CONTROL MAESTRO'
+                  : `${session.role.toUpperCase()} · ${currentEntity?.acronym || 'UNAM'}`}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-mono px-2.5 py-0.5 rounded-full ${
+                  backendOnline
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                    : 'bg-slate-700 text-slate-300'
+                }`}
+              >
+                {backendOnline ? (
+                  <>
+                    <Database className="w-3 h-3" />
+                    <span>Localhost SQLite Conectado</span>
+                  </>
+                ) : (
+                  <>
+                    <WifiOff className="w-3 h-3" />
+                    <span>Modo Demo Estático</span>
+                  </>
+                )}
               </span>
             </div>
 
             <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-              {session.role === 'MASTER_ADMIN'
+              {isMaster
                 ? 'Centro de Control Maestro PUMAKER'
-                : currentEntity?.name || 'Gestión de Entidad UNAM'}
+                : currentEntity?.name || 'Portal Institucional PUMAKER'}
             </h1>
             <p className="text-xs text-slate-300">
               Sesión: <strong className="text-white">{session.userName}</strong> ({session.email})
@@ -628,35 +959,23 @@ export const TestPortal: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {session.role === 'ENTITY_ADMIN' && (
+            {!backendOnline && (
               <button
                 type="button"
-                onClick={quickLoginMaster}
-                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 border border-white/15 cursor-pointer"
+                onClick={() => setState(resetPortalState())}
+                className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 border border-white/15 cursor-pointer"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#E2A626]" />
-                <span>Volver a Control Maestro</span>
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Restaurar Demo</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                const fresh = resetPortalState();
-                setState(fresh);
-              }}
-              className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 border border-white/15 cursor-pointer"
-              title="Restaurar datos de ejemplo"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Restaurar Demo</span>
-            </button>
             <button
               type="button"
               onClick={handleLogout}
               className="px-4 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold flex items-center gap-1.5 border border-rose-400/30 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Salir</span>
+              <span>Cambiar Usuario / Salir</span>
             </button>
           </div>
         </div>
@@ -676,19 +995,34 @@ export const TestPortal: React.FC = () => {
             <span>4. KPIs e Impacto</span>
           </button>
 
-          {session.role === 'MASTER_ADMIN' && (
-            <button
-              type="button"
-              onClick={() => switchTab('entidades')}
-              className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
-                activeTab === 'entidades'
-                  ? 'bg-[#E2A626] text-[#1E2530]'
-                  : 'bg-white/10 text-slate-200 hover:bg-white/15'
-              }`}
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>Entidades UNAM ({state.entities.length})</span>
-            </button>
+          {isMaster && (
+            <>
+              <button
+                type="button"
+                onClick={() => switchTab('entidades')}
+                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+                  activeTab === 'entidades'
+                    ? 'bg-[#E2A626] text-[#1E2530]'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Entidades ({state.entities.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab('usuarios')}
+                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+                  activeTab === 'usuarios'
+                    ? 'bg-[#E2A626] text-[#1E2530]'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Usuarios y Roles ({portalUsers.length || TEST_ACCOUNTS.length})</span>
+              </button>
+            </>
           )}
 
           <button
@@ -732,6 +1066,15 @@ export const TestPortal: React.FC = () => {
         </div>
       </div>
 
+      {statusNotice && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-xs">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{statusNotice}</span>
+          </div>
+        </div>
+      )}
+
       {/* CONTENIDO DE MÓDULOS */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         {/* ==================== TAB: KPIs ==================== */}
@@ -743,7 +1086,7 @@ export const TestPortal: React.FC = () => {
                   Tablero de KPIs e Indicadores de Desempeño
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Métricas calculadas en tiempo real a partir de talleres agendados, seguimiento de proyectos y logros publicados.
+                  Métricas calculadas en tiempo real desde talleres agendados, seguimiento de proyectos y logros publicados.
                 </p>
               </div>
               <button
@@ -756,17 +1099,16 @@ export const TestPortal: React.FC = () => {
               </button>
             </div>
 
-            {/* Tarjetas KPI Principales */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
                 <span className="text-[11px] font-mono uppercase text-slate-400">
-                  {session.role === 'MASTER_ADMIN' ? 'Entidades Activas' : 'Proyectos Activos'}
+                  {isMaster ? 'Entidades Activas' : 'Proyectos Activos'}
                 </span>
                 <div className="text-3xl font-black text-[#1E2530] mt-1">
-                  {session.role === 'MASTER_ADMIN' ? kpiStats.activeEntities : kpiStats.totalProjs}
+                  {isMaster ? kpiStats.activeEntities : kpiStats.totalProjs}
                 </div>
                 <span className="text-xs text-emerald-600 font-semibold mt-1 block">
-                  {session.role === 'MASTER_ADMIN'
+                  {isMaster
                     ? 'Red PC PUMA · 4 Áreas UNAM'
                     : `${kpiStats.completedProjs} completados`}
                 </span>
@@ -809,7 +1151,6 @@ export const TestPortal: React.FC = () => {
               </div>
             </div>
 
-            {/* Desglose por las 4 Áreas del Conocimiento UNAM */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-5">
                 <div>
@@ -856,7 +1197,6 @@ export const TestPortal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Comparativa de Metas por Entidad */}
               <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-5">
                 <div>
                   <h3 className="text-base font-black text-[#1E2530]">
@@ -915,9 +1255,8 @@ export const TestPortal: React.FC = () => {
         )}
 
         {/* ==================== TAB: ENTIDADES (CONTROL MAESTRO) ==================== */}
-        {activeTab === 'entidades' && session.role === 'MASTER_ADMIN' && (
+        {activeTab === 'entidades' && isMaster && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Formulario Crear Entidad */}
             <form
               onSubmit={handleCreateEntity}
               className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-4"
@@ -929,6 +1268,9 @@ export const TestPortal: React.FC = () => {
                 <h2 className="text-lg font-black text-[#1E2530]">
                   Dar de Alta Nueva Entidad UNAM
                 </h2>
+                <p className="text-[11px] text-slate-500">
+                  Al crear la entidad en SQLite se genera automáticamente su usuario administrador para iniciar sesión.
+                </p>
               </div>
 
               <div className="space-y-3 text-xs">
@@ -939,7 +1281,7 @@ export const TestPortal: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Ej. Escuela Nacional de Estudios Superiores Morelia"
+                    placeholder="Ej. ENES Morelia"
                     value={newEnt.name}
                     onChange={(e) => setNewEnt({ ...newEnt, name: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
@@ -991,31 +1333,42 @@ export const TestPortal: React.FC = () => {
                     <input
                       type="text"
                       placeholder="Nombre completo"
-                      value={newEnt.coordinator}
-                      onChange={(e) => setNewEnt({ ...newEnt, coordinator: e.target.value })}
+                      value={newEnt.coordinatorName}
+                      onChange={(e) => setNewEnt({ ...newEnt, coordinatorName: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Correo de Acceso de la Entidad
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="coordinacion@entidad.unam.mx"
-                    value={newEnt.adminEmail}
-                    onChange={(e) => setNewEnt({ ...newEnt, adminEmail: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Correo de Admin Entidad
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="admin.enes@pumaker.unam.mx"
+                      value={newEnt.adminEmail}
+                      onChange={(e) => setNewEnt({ ...newEnt, adminEmail: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Contraseña Inicial
+                    </label>
+                    <input
+                      type="text"
+                      value={newEnt.adminPassword}
+                      onChange={(e) => setNewEnt({ ...newEnt, adminPassword: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
-                      Meta Anual Proyectos
-                    </label>
+                    <label className="block font-bold text-slate-700 mb-1">Meta Proyectos</label>
                     <input
                       type="number"
                       min={1}
@@ -1027,9 +1380,7 @@ export const TestPortal: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
-                      Meta Anual Talleres
-                    </label>
+                    <label className="block font-bold text-slate-700 mb-1">Meta Talleres</label>
                     <input
                       type="number"
                       min={1}
@@ -1048,11 +1399,10 @@ export const TestPortal: React.FC = () => {
                 className="w-full py-3 rounded-full bg-[#E2A626] hover:bg-[#d5981d] text-[#1E2530] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Crear Entidad en la Red</span>
+                <span>Crear Entidad + Usuario Admin</span>
               </button>
             </form>
 
-            {/* Lista de Entidades */}
             <div className="lg:col-span-7 space-y-4">
               {state.entities.map((ent) => {
                 const area = UNAM_AREAS.find((a) => a.id === ent.unamArea);
@@ -1088,32 +1438,166 @@ export const TestPortal: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => quickLoginEntity(ent)}
-                        className="px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-                      >
-                        Entrar como {ent.acronym}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updatePortalState((prev) => ({
-                            ...prev,
-                            entities: prev.entities.map((e) =>
-                              e.id === ent.id ? { ...e, active: !e.active } : e
-                            )
-                          }))
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        updateLocalState((prev) => ({
+                          ...prev,
+                          entities: prev.entities.map((e) =>
+                            e.id === ent.id ? { ...e, active: !e.active } : e
+                          )
+                        }));
+                        if (backendOnline && session?.token) {
+                          await api.updatePortalEntity(
+                            ent.id,
+                            { active: !ent.active },
+                            session.token
+                          );
                         }
-                        className="px-3 py-2 rounded-full border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 cursor-pointer"
-                      >
-                        {ent.active ? 'Pausar' : 'Activar'}
-                      </button>
-                    </div>
+                      }}
+                      className="px-4 py-2 rounded-full border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 shrink-0 cursor-pointer"
+                    >
+                      {ent.active ? 'Pausar Entidad' : 'Reactivar'}
+                    </button>
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB: USUARIOS Y ROLES (CONTROL MAESTRO) ==================== */}
+        {activeTab === 'usuarios' && isMaster && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form
+              onSubmit={handleCreateUser}
+              className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-4"
+            >
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase text-[#D9A027]">
+                  Control Maestro · RBAC
+                </span>
+                <h2 className="text-lg font-black text-[#1E2530]">
+                  Crear Usuario (Super Admin / Admin / Colaborador)
+                </h2>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Nombre completo</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej. Dra. Elena Rojas"
+                    value={newUserForm.fullName}
+                    onChange={(e) => setNewUserForm({ ...newUserForm, fullName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Correo Institucional</label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="usuario@pumaker.unam.mx"
+                    value={newUserForm.email}
+                    onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Contraseña</label>
+                  <input
+                    type="text"
+                    required
+                    value={newUserForm.password}
+                    onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Rol</label>
+                    <select
+                      value={newUserForm.role}
+                      onChange={(e) => setNewUserForm({ ...newUserForm, role: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white"
+                    >
+                      <option value="superadmin">Super Admin</option>
+                      <option value="entity_admin">Admin de Entidad</option>
+                      <option value="collaborator">Colaborador</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Entidad asignada</label>
+                    <select
+                      disabled={newUserForm.role === 'superadmin'}
+                      value={newUserForm.entityId}
+                      onChange={(e) => setNewUserForm({ ...newUserForm, entityId: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100"
+                    >
+                      {state.entities.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.acronym}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-full bg-[#E2A626] hover:bg-[#d5981d] text-[#1E2530] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Registrar Usuario en Base de Datos</span>
+              </button>
+            </form>
+
+            <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
+              <h3 className="text-base font-black text-[#1E2530]">
+                Directorio de Cuentas Activas ({portalUsers.length || TEST_ACCOUNTS.length})
+              </h3>
+              <div className="space-y-2.5">
+                {(portalUsers.length > 0
+                  ? portalUsers
+                  : TEST_ACCOUNTS.map((a, idx) => ({
+                      id: `demo-${idx}`,
+                      username: a.email.split('@')[0],
+                      email: a.email,
+                      fullName: a.label,
+                      role: a.isMaster ? 'superadmin' : 'entity_admin',
+                      entity: null
+                    }))
+                ).map((u) => (
+                  <div
+                    key={u.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <div className="font-bold text-[#1E2530]">{u.fullName}</div>
+                      <div className="font-mono text-slate-500 text-[11px]">{u.email}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {u.entity && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 font-bold text-[10px]">
+                          {u.entity.acronym}
+                        </span>
+                      )}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-[10px] uppercase ${
+                          isMasterRole(u.role)
+                            ? 'bg-[#E2A626] text-[#1E2530]'
+                            : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {u.role}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -1122,7 +1606,6 @@ export const TestPortal: React.FC = () => {
         {activeTab === 'espacios' && (
           <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Formulario Agendar */}
               <form
                 onSubmit={handleCreateBooking}
                 className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-4"
@@ -1215,7 +1698,7 @@ export const TestPortal: React.FC = () => {
                     <input
                       type="text"
                       required
-                      placeholder="Ej. Impresión de carcasa para sensor de calidad de aire"
+                      placeholder="Ej. Impresión de carcasa para sensor"
                       value={newBooking.purpose}
                       onChange={(e) => setNewBooking({ ...newBooking, purpose: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-300"
@@ -1231,7 +1714,6 @@ export const TestPortal: React.FC = () => {
                 </button>
               </form>
 
-              {/* Catálogo de Espacios & Alta rápida */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {scopedSpaces.map((sp) => {
@@ -1260,55 +1742,55 @@ export const TestPortal: React.FC = () => {
                   })}
                 </div>
 
-                {/* Crear nuevo espacio/taller */}
-                <form
-                  onSubmit={handleCreateSpace}
-                  className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3"
-                >
-                  <h4 className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5 text-[#E2A626]" />
-                    <span>Publicar Nuevo Taller o Espacio Maker</span>
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nombre del taller/espacio"
-                      value={newSpace.title}
-                      onChange={(e) => setNewSpace({ ...newSpace, title: e.target.value })}
-                      className="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2"
-                    />
-                    <select
-                      value={newSpace.kind}
-                      onChange={(e) =>
-                        setNewSpace({ ...newSpace, kind: e.target.value as 'espacio' | 'taller' })
-                      }
-                      className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
-                    >
-                      <option value="taller">Taller Guiado</option>
-                      <option value="espacio">Espacio Abierto</option>
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <input
-                      type="text"
-                      placeholder="Equipos (Impresoras, Láser...)"
-                      value={newSpace.equipment}
-                      onChange={(e) => setNewSpace({ ...newSpace, equipment: e.target.value })}
-                      className="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2"
-                    />
-                    <button
-                      type="submit"
-                      className="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer"
-                    >
-                      Agregar
-                    </button>
-                  </div>
-                </form>
+                {session.role !== 'collaborator' && (
+                  <form
+                    onSubmit={handleCreateSpace}
+                    className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3"
+                  >
+                    <h4 className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                      <Plus className="w-3.5 h-3.5 text-[#E2A626]" />
+                      <span>Publicar Nuevo Taller o Espacio Maker</span>
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Nombre del taller/espacio"
+                        value={newSpace.title}
+                        onChange={(e) => setNewSpace({ ...newSpace, title: e.target.value })}
+                        className="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2"
+                      />
+                      <select
+                        value={newSpace.kind}
+                        onChange={(e) =>
+                          setNewSpace({ ...newSpace, kind: e.target.value as 'espacio' | 'taller' })
+                        }
+                        className="px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                      >
+                        <option value="taller">Taller Guiado</option>
+                        <option value="espacio">Espacio Abierto</option>
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                      <input
+                        type="text"
+                        placeholder="Equipos (Impresoras, Láser...)"
+                        value={newSpace.equipment}
+                        onChange={(e) => setNewSpace({ ...newSpace, equipment: e.target.value })}
+                        className="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2"
+                      />
+                      <button
+                        type="submit"
+                        className="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer"
+                      >
+                        Agregar
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
 
-            {/* Agenda de Sesiones Reservadas */}
             <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs space-y-4">
               <h3 className="text-base font-black text-[#1E2530]">
                 Agenda de Sesiones y Reservaciones ({scopedBookings.length})
@@ -1343,20 +1825,20 @@ export const TestPortal: React.FC = () => {
                           <td className="py-3 pr-4 font-mono font-bold">{b.attendees}</td>
                           <td className="py-3">
                             <select
+                              disabled={session.role === 'collaborator'}
                               value={b.status}
-                              onChange={(e) =>
-                                updatePortalState((prev) => ({
+                              onChange={async (e) => {
+                                const st = e.target.value as PortalBooking['status'];
+                                updateLocalState((prev) => ({
                                   ...prev,
                                   bookings: prev.bookings.map((item) =>
-                                    item.id === b.id
-                                      ? {
-                                          ...item,
-                                          status: e.target.value as PortalBooking['status']
-                                        }
-                                      : item
+                                    item.id === b.id ? { ...item, status: st } : item
                                   )
-                                }))
-                              }
+                                }));
+                                if (backendOnline && session?.token) {
+                                  await api.updatePortalBookingStatus(b.id, st, session.token);
+                                }
+                              }}
                               className="px-2.5 py-1 rounded-full border border-slate-200 text-[11px] font-bold bg-slate-50"
                             >
                               <option value="Confirmada">Confirmada</option>
@@ -1383,7 +1865,7 @@ export const TestPortal: React.FC = () => {
                 Seguimiento de Proyectos por Etapa
               </h2>
               <p className="text-xs text-slate-500">
-                Actualiza el avance y la etapa de cada proyecto. Al marcar 100% Completado podrás publicarlo como Logro de Entidad.
+                Actualiza el avance y la etapa de cada proyecto. Al llegar a 100% Completado podrás publicarlo como Logro de Entidad.
               </p>
             </div>
 
@@ -1414,7 +1896,7 @@ export const TestPortal: React.FC = () => {
                           >
                             <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
                               <span className="font-black text-[#9E6E00]">
-                                {ent?.acronym} · Área {p.unamArea}
+                                {ent?.acronym || 'UNAM'} · Área {p.unamArea}
                               </span>
                               <span className="font-bold text-slate-500">{p.progressPct}%</span>
                             </div>
@@ -1440,14 +1922,7 @@ export const TestPortal: React.FC = () => {
                                     : val >= 35
                                     ? 'Prototipado'
                                     : 'Idea';
-                                updatePortalState((prev) => ({
-                                  ...prev,
-                                  projects: prev.projects.map((item) =>
-                                    item.id === p.id
-                                      ? { ...item, progressPct: val, stage: nextStage }
-                                      : item
-                                  )
-                                }));
+                                handleTrackingChange(p.id, nextStage, val);
                               }}
                               className="w-full accent-[#E2A626]"
                             />
@@ -1465,14 +1940,7 @@ export const TestPortal: React.FC = () => {
                                       : st === 'Prototipado'
                                       ? 50
                                       : 20;
-                                  updatePortalState((prev) => ({
-                                    ...prev,
-                                    projects: prev.projects.map((item) =>
-                                      item.id === p.id
-                                        ? { ...item, stage: st, progressPct: pct }
-                                        : item
-                                    )
-                                  }));
+                                  handleTrackingChange(p.id, st, pct);
                                 }}
                                 className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold"
                               >
@@ -1508,7 +1976,6 @@ export const TestPortal: React.FC = () => {
         {/* ==================== TAB: SUBIR PROYECTOS Y LOGROS ==================== */}
         {activeTab === 'subir' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Formulario Subir Proyecto */}
             <form
               onSubmit={handleCreateProject}
               className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-4"
@@ -1541,7 +2008,7 @@ export const TestPortal: React.FC = () => {
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">Entidad UNAM</label>
                     <select
-                      disabled={session.role === 'ENTITY_ADMIN'}
+                      disabled={!isMaster}
                       value={newProj.entityId}
                       onChange={(e) => setNewProj({ ...newProj, entityId: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100"
@@ -1577,15 +2044,21 @@ export const TestPortal: React.FC = () => {
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">Categoría Maker</label>
                     <select
-                      value={newProj.makerCategory}
-                      onChange={(e) => setNewProj({ ...newProj, makerCategory: e.target.value })}
+                      value={newProj.categorySlug}
+                      onChange={(e) =>
+                        setNewProj({
+                          ...newProj,
+                          categorySlug: e.target.value,
+                          makerCategory: e.target.options[e.target.selectedIndex].text
+                        })
+                      }
                       className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white"
                     >
-                      <option value="Impresión 3D">Impresión 3D</option>
-                      <option value="Corte Láser">Corte Láser</option>
-                      <option value="Electrónica y Robótica">Electrónica y Robótica</option>
-                      <option value="IA y WebXR">IA y WebXR</option>
-                      <option value="Medios Digitales">Medios Digitales</option>
+                      <option value="impresion-3d">Impresión 3D</option>
+                      <option value="corte-laser">Corte Láser</option>
+                      <option value="electronica">Electrónica y Robótica</option>
+                      <option value="inteligencia-artificial">IA y WebXR</option>
+                      <option value="audiovisual">Medios Digitales</option>
                     </select>
                   </div>
                   <div>
@@ -1627,50 +2100,51 @@ export const TestPortal: React.FC = () => {
                   </select>
                 </div>
 
-                {/* Publicar como Logro */}
-                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
-                  <label className="flex items-center gap-2 font-bold text-[#9E6E00] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newProj.publishAsAchievement}
-                      onChange={(e) =>
-                        setNewProj({ ...newProj, publishAsAchievement: e.target.checked })
-                      }
-                      className="accent-[#E2A626] w-4 h-4"
-                    />
-                    <span>Publicar de inmediato como Logro de Entidad en /test</span>
-                  </label>
+                {session.role !== 'collaborator' && (
+                  <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                    <label className="flex items-center gap-2 font-bold text-[#9E6E00] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newProj.publishAsAchievement}
+                        onChange={(e) =>
+                          setNewProj({ ...newProj, publishAsAchievement: e.target.checked })
+                        }
+                        className="accent-[#E2A626] w-4 h-4"
+                      />
+                      <span>Publicar de inmediato como Logro de Entidad en /test</span>
+                    </label>
 
-                  {newProj.publishAsAchievement && (
-                    <div className="space-y-2 pt-1">
-                      <input
-                        type="text"
-                        placeholder="Título del logro (Ej. 1er Lugar Hackathon Salud)"
-                        value={newProj.achievementTitle}
-                        onChange={(e) =>
-                          setNewProj({ ...newProj, achievementTitle: e.target.value })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
-                      />
-                      <textarea
-                        rows={2}
-                        placeholder="Descripción del logro e impacto institucional..."
-                        value={newProj.achievementDescription}
-                        onChange={(e) =>
-                          setNewProj({ ...newProj, achievementDescription: e.target.value })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Indicador / Métrica (Ej. 45 beneficiarios)"
-                        value={newProj.impactMetric}
-                        onChange={(e) => setNewProj({ ...newProj, impactMetric: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
-                      />
-                    </div>
-                  )}
-                </div>
+                    {newProj.publishAsAchievement && (
+                      <div className="space-y-2 pt-1">
+                        <input
+                          type="text"
+                          placeholder="Título del logro (Ej. 1er Lugar Hackathon Salud)"
+                          value={newProj.achievementTitle}
+                          onChange={(e) =>
+                            setNewProj({ ...newProj, achievementTitle: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
+                        />
+                        <textarea
+                          rows={2}
+                          placeholder="Descripción del logro e impacto institucional..."
+                          value={newProj.achievementDescription}
+                          onChange={(e) =>
+                            setNewProj({ ...newProj, achievementDescription: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Indicador / Métrica (Ej. 45 beneficiarios)"
+                          value={newProj.impactMetric}
+                          onChange={(e) => setNewProj({ ...newProj, impactMetric: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <button
@@ -1682,7 +2156,6 @@ export const TestPortal: React.FC = () => {
               </button>
             </form>
 
-            {/* Selector de Logros Publicados por Entidad */}
             <div className="lg:col-span-7 space-y-4">
               <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1690,7 +2163,7 @@ export const TestPortal: React.FC = () => {
                     Curaduría: Escoger Proyectos para Publicar como Logro
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Activa el switch y edita la descripción de impacto para mostrarlo en la portada /test dentro de su Área UNAM.
+                    Activa el switch y edita la descripción de impacto para mostrarlo en /test dentro de su Área UNAM.
                   </p>
                 </div>
                 <Link
@@ -1723,7 +2196,7 @@ export const TestPortal: React.FC = () => {
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                               <span className="font-black px-2 py-0.5 rounded bg-slate-900 text-[#E2A626]">
-                                {ent?.acronym}
+                                {ent?.acronym || 'UNAM'}
                               </span>
                               <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
                                 Área UNAM {proj.unamArea}
@@ -1739,46 +2212,40 @@ export const TestPortal: React.FC = () => {
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updatePortalState((prev) => ({
-                              ...prev,
-                              projects: prev.projects.map((item) =>
-                                item.id === proj.id
-                                  ? {
-                                      ...item,
-                                      isAchievementPublished: !item.isAchievementPublished,
-                                      achievementTitle:
-                                        item.achievementTitle || `Logro · ${item.title}`,
-                                      achievementDescription:
-                                        item.achievementDescription || item.summary
-                                    }
-                                  : item
-                              )
-                            }))
-                          }
-                          className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
-                            proj.isAchievementPublished
-                              ? 'bg-[#E2A626] text-[#1E2530] shadow-xs'
-                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                          }`}
-                        >
-                          {proj.isAchievementPublished ? (
-                            <>
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Publicado como Logro</span>
-                            </>
-                          ) : (
-                            <>
-                              <EyeOff className="w-3.5 h-3.5" />
-                              <span>Publicar Logro</span>
-                            </>
-                          )}
-                        </button>
+                        {session.role !== 'collaborator' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAchievementPatch(proj.id, {
+                                isAchievementPublished: !proj.isAchievementPublished,
+                                achievementTitle:
+                                  proj.achievementTitle || `Logro · ${proj.title}`,
+                                achievementDescription:
+                                  proj.achievementDescription || proj.summary
+                              })
+                            }
+                            className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+                              proj.isAchievementPublished
+                                ? 'bg-[#E2A626] text-[#1E2530] shadow-xs'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                          >
+                            {proj.isAchievementPublished ? (
+                              <>
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Publicado como Logro</span>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="w-3.5 h-3.5" />
+                                <span>Publicar Logro</span>
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
 
-                      {proj.isAchievementPublished && (
+                      {proj.isAchievementPublished && session.role !== 'collaborator' && (
                         <div className="pt-3 border-t border-amber-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div>
                             <label className="block text-[10px] font-mono font-bold uppercase text-[#9E6E00] mb-1">
@@ -1788,14 +2255,9 @@ export const TestPortal: React.FC = () => {
                               type="text"
                               value={proj.achievementTitle || ''}
                               onChange={(e) =>
-                                updatePortalState((prev) => ({
-                                  ...prev,
-                                  projects: prev.projects.map((item) =>
-                                    item.id === proj.id
-                                      ? { ...item, achievementTitle: e.target.value }
-                                      : item
-                                  )
-                                }))
+                                handleAchievementPatch(proj.id, {
+                                  achievementTitle: e.target.value
+                                })
                               }
                               className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/30"
                             />
@@ -1808,14 +2270,9 @@ export const TestPortal: React.FC = () => {
                               type="text"
                               value={proj.impactMetric || ''}
                               onChange={(e) =>
-                                updatePortalState((prev) => ({
-                                  ...prev,
-                                  projects: prev.projects.map((item) =>
-                                    item.id === proj.id
-                                      ? { ...item, impactMetric: e.target.value }
-                                      : item
-                                  )
-                                }))
+                                handleAchievementPatch(proj.id, {
+                                  impactMetric: e.target.value
+                                })
                               }
                               className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/30"
                             />
@@ -1828,14 +2285,9 @@ export const TestPortal: React.FC = () => {
                               rows={2}
                               value={proj.achievementDescription || ''}
                               onChange={(e) =>
-                                updatePortalState((prev) => ({
-                                  ...prev,
-                                  projects: prev.projects.map((item) =>
-                                    item.id === proj.id
-                                      ? { ...item, achievementDescription: e.target.value }
-                                      : item
-                                  )
-                                }))
+                                handleAchievementPatch(proj.id, {
+                                  achievementDescription: e.target.value
+                                })
                               }
                               className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/30"
                             />

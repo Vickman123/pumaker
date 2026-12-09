@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { seedPortalData } from './seedPortal.js';
 
 const prisma = new PrismaClient();
 
@@ -2279,6 +2280,8 @@ async function main() {
       status: 'abierto'
     }
   });
+
+  await seedPortalData(prisma);
 
   console.log('--- ¡Sembrado completado exitosamente! ---');
 }

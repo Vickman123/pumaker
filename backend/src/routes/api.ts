@@ -27,7 +27,20 @@ import {
   getSubmissions,
   updateSubmissionStatus
 } from '../controllers/submissionController.js';
-import { requireAdmin } from '../middleware/auth.js';
+import {
+  getPublicUnamProjects,
+  getPortalOverview,
+  createEntity,
+  updateEntity,
+  createPortalUser,
+  createSpace,
+  createBooking,
+  updateBookingStatus,
+  createPortalProject,
+  updateProjectTracking,
+  updateProjectAchievement
+} from '../controllers/portalController.js';
+import { requireAdmin, requireSuperAdmin, requirePortalMember } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -65,8 +78,30 @@ router.get('/simulators', getSimulators);
 // Propuestas de la comunidad
 router.post('/submissions', createSubmission);
 
-// Autenticación de Administrador
+// Autenticación de Administrador y Portal Institucional
 router.post('/admin/login', adminLogin);
+router.post('/portal/login', adminLogin);
+
+// Catálogo Público por 4 Áreas UNAM & Logros por Entidad
+router.get('/portal/public-projects', getPublicUnamProjects);
+router.post('/portal/bookings', createBooking); // Solicitud abierta de reserva de espacio/taller
+
+// ================= Rutas Protegidas del Portal Institucional =================
+router.get('/portal/overview', requirePortalMember, getPortalOverview);
+
+// Control Maestro (Super Admin): Gestión de Entidades y Usuarios
+router.post('/portal/entities', requireSuperAdmin, createEntity);
+router.patch('/portal/entities/:id', requireSuperAdmin, updateEntity);
+router.post('/portal/users', requireSuperAdmin, createPortalUser);
+
+// Módulo 1: Espacios, Talleres y Agenda (Admin / Entity Admin)
+router.post('/portal/spaces', requireAdmin, createSpace);
+router.patch('/portal/bookings/:id/status', requireAdmin, updateBookingStatus);
+
+// Módulos 2 y 3: Subir Proyectos, Seguimiento y Publicar Logros
+router.post('/portal/projects', requirePortalMember, createPortalProject);
+router.patch('/portal/projects/:id/tracking', requirePortalMember, updateProjectTracking);
+router.patch('/portal/projects/:id/achievement', requireAdmin, updateProjectAchievement);
 
 // ================= Rutas Protegidas de Administración =================
 router.get('/admin/overview', requireAdmin, getAdminOverview);

@@ -396,5 +396,131 @@ export const api = {
     });
     if (data) return data;
     return { success: true, data: { id, status, reviewNotes } };
+  },
+
+  // ================= Portal Institucional & Control Maestro (Localhost API + Fallback) =================
+  portalFetch: async (path: string, options?: RequestInit) => {
+    try {
+      const res = await fetch(`${API_BASE}${path}`, options);
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return { online: false, status: res.status, data: null };
+      }
+      const json = await res.json();
+      return { online: true, status: res.status, ok: res.ok, data: json };
+    } catch {
+      return { online: false, status: 0, ok: false, data: null };
+    }
+  },
+
+  portalLogin: async (credentials: { email: string; password: string }) => {
+    const result = await api.portalFetch('/portal/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials)
+    });
+    if (result.online && result.data) {
+      return { ...result.data, isLiveBackend: true };
+    }
+    return null;
+  },
+
+  getPortalPublicProjects: async () => {
+    const result = await api.portalFetch('/portal/public-projects');
+    if (result.online && result.ok && result.data?.success) {
+      return result.data;
+    }
+    return null;
+  },
+
+  getPortalOverview: async (token: string) => {
+    const result = await api.portalFetch('/portal/overview', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (result.online && result.ok && result.data?.success) {
+      return result.data;
+    }
+    return null;
+  },
+
+  createPortalEntity: async (payload: any, token: string) => {
+    const result = await api.portalFetch('/portal/entities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  updatePortalEntity: async (id: string, payload: any, token: string) => {
+    const result = await api.portalFetch(`/portal/entities/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  createPortalUser: async (payload: any, token: string) => {
+    const result = await api.portalFetch('/portal/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  createPortalSpace: async (payload: any, token: string) => {
+    const result = await api.portalFetch('/portal/spaces', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  createPortalBooking: async (payload: any) => {
+    const result = await api.portalFetch('/portal/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  updatePortalBookingStatus: async (id: string, status: string, token: string) => {
+    const result = await api.portalFetch(`/portal/bookings/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status })
+    });
+    return result.online ? result.data : null;
+  },
+
+  createPortalProject: async (payload: any, token: string) => {
+    const result = await api.portalFetch('/portal/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  updatePortalProjectTracking: async (id: string, payload: any, token: string) => {
+    const result = await api.portalFetch(`/portal/projects/${id}/tracking`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
+  },
+
+  updatePortalProjectAchievement: async (id: string, payload: any, token: string) => {
+    const result = await api.portalFetch(`/portal/projects/${id}/achievement`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    return result.online ? result.data : null;
   }
 };
