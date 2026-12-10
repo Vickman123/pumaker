@@ -23,17 +23,17 @@ class HeartCurve extends THREE.Curve<THREE.Vector3> {
       5 * Math.cos(2 * angle) -
       2 * Math.cos(3 * angle) -
       Math.cos(4 * angle);
-    return optionalTarget.set(x * 0.0021, (y + 6) * 0.0021, 0);
+    return optionalTarget.set(x * 0.0029, (y + 6) * 0.0029, 0);
   }
 }
 
 const sharedHeartCurve = new HeartCurve();
 
 function createEyePaths() {
-  const w = 0.028;
-  const h = 0.036;
-  const r = 0.02;
-  const g = 0.004;
+  const w = 0.042;
+  const h = 0.050;
+  const r = 0.026;
+  const g = 0.005;
 
   const topPath = new THREE.CurvePath<THREE.Vector3>();
   topPath.add(new THREE.LineCurve3(new THREE.Vector3(-w, g, 0), new THREE.Vector3(-w, h - r, 0)));
@@ -76,7 +76,6 @@ function createEyePaths() {
   return { topPath, bottomPath };
 }
 
-// Textura de sombra suave + halo cian de flotación para el piso
 function createFloorShadowTexture(): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -84,12 +83,11 @@ function createFloorShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const center = size / 2;
-    const grad = ctx.createRadialGradient(center, center, 10, center, center, center);
-    grad.addColorStop(0, 'rgba(15, 23, 42, 0.36)');
-    grad.addColorStop(0.28, 'rgba(14, 165, 233, 0.22)');
-    grad.addColorStop(0.55, 'rgba(30, 41, 59, 0.12)');
-    grad.addColorStop(0.85, 'rgba(0, 229, 255, 0.04)');
+    const c = size / 2;
+    const grad = ctx.createRadialGradient(c, c, 12, c, c, c);
+    grad.addColorStop(0, 'rgba(15, 23, 42, 0.34)');
+    grad.addColorStop(0.32, 'rgba(14, 116, 144, 0.24)');
+    grad.addColorStop(0.62, 'rgba(30, 41, 59, 0.10)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -100,7 +98,6 @@ function createFloorShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-// Halo cian luminoso debajo del PUMA BOT
 function createCyanRingTexture(): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -109,13 +106,13 @@ function createCyanRingTexture(): THREE.CanvasTexture {
 
   if (ctx) {
     const c = size / 2;
-    const grad = ctx.createRadialGradient(c, c, size * 0.18, c, c, size * 0.42);
+    const grad = ctx.createRadialGradient(c, c, size * 0.12, c, c, size * 0.45);
     grad.addColorStop(0, 'rgba(0, 229, 255, 0)');
-    grad.addColorStop(0.32, 'rgba(0, 229, 255, 0.25)');
-    grad.addColorStop(0.46, 'rgba(56, 238, 255, 0.92)');
-    grad.addColorStop(0.54, 'rgba(255, 255, 255, 0.95)');
-    grad.addColorStop(0.62, 'rgba(0, 229, 255, 0.85)');
-    grad.addColorStop(0.78, 'rgba(0, 229, 255, 0.18)');
+    grad.addColorStop(0.28, 'rgba(0, 229, 255, 0.22)');
+    grad.addColorStop(0.45, 'rgba(22, 235, 255, 0.96)');
+    grad.addColorStop(0.52, 'rgba(255, 255, 255, 0.98)');
+    grad.addColorStop(0.60, 'rgba(0, 229, 255, 0.88)');
+    grad.addColorStop(0.80, 'rgba(0, 229, 255, 0.14)');
     grad.addColorStop(1, 'rgba(0, 229, 255, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -126,7 +123,6 @@ function createCyanRingTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-// Textura perlada satinada blanca limpia con sutil microporo de estudio
 function createPearlCeramicTexture(): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -134,12 +130,12 @@ function createPearlCeramicTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = '#fcfdff';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
-    for (let i = 0; i < 2000; i++) {
+    for (let i = 0; i < 1600; i++) {
       const rx = Math.random() * size;
       const ry = Math.random() * size;
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(226, 232, 240, 0.35)' : 'rgba(255, 255, 255, 0.7)';
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(226, 232, 240, 0.25)' : 'rgba(255, 255, 255, 0.8)';
       ctx.fillRect(rx, ry, 1.5, 1.5);
     }
   }
@@ -200,8 +196,16 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     const height = container.clientHeight || 750;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.16, 5.15);
-    camera.lookAt(0, 0.04, 0);
+    const updateCameraRest = () => {
+      if (isMobile) {
+        camera.position.set(0, 0.10, 5.55);
+        camera.lookAt(0, 0.04, 0);
+      } else {
+        camera.position.set(0, 0.14, 5.15);
+        camera.lookAt(0, 0.06, 0);
+      }
+    };
+    updateCameraRest();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -218,10 +222,10 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(
-      isMobile ? Math.min(window.devicePixelRatio, 1.4) : Math.min(window.devicePixelRatio, 2)
+      isMobile ? Math.min(window.devicePixelRatio, 1.5) : Math.min(window.devicePixelRatio, 2)
     );
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.14;
+    renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = !isMobile;
     if (!isMobile) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -237,41 +241,42 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
-    // 2. Iluminación de Estudio Cinematográfica
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
+    // 2. Iluminación de Estudio
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.55);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffcf2, 1.75);
-    keyLight.position.set(3.4, 5.2, 4.4);
+    const keyLight = new THREE.DirectionalLight(0xfffdf5, 1.8);
+    keyLight.position.set(3.4, 5.4, 4.6);
     keyLight.castShadow = !isMobile;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.95);
-    fillLight.position.set(-4.0, 2.2, 3.2);
+    const fillLight = new THREE.DirectionalLight(0xeef6ff, 1.0);
+    fillLight.position.set(-4.2, 2.2, 3.4);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xfff5db, 0.9);
-    rimLight.position.set(0, 3.0, -4.2);
+    const rimLight = new THREE.DirectionalLight(0xfff5db, 0.95);
+    rimLight.position.set(0, 3.2, -4.4);
     scene.add(rimLight);
 
-    // Luz suave cian inferior para el halo bajo el cuerpo del bot
-    const underCyanLight = new THREE.PointLight(0x00e5ff, 0.75, 2.2);
-    underCyanLight.position.set(0, -0.85, 0.25);
+    // Luz cian sutil reflejada en la base del torso
+    const underCyanLight = new THREE.PointLight(0x00e5ff, 0.85, 1.8);
+    underCyanLight.position.set(0, -0.78, 0.15);
     scene.add(underCyanLight);
 
-    // 3. Piso: Sombra suave + Halo cian luminoso
-    const floorY = isMobile ? -1.48 : -1.24;
+    // 3. Piso: Sombra suave + Anillo holográfico cian cercano debajo del robot
+    const baseElevation = isMobile ? -0.18 : 0.08;
+    const floorY = baseElevation - 0.82;
 
     const shadowTex = createFloorShadowTexture();
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.45,
       depthWrite: false
     });
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), shadowMat);
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.set(0, floorY, 0);
     scene.add(shadowPlane);
@@ -280,41 +285,57 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     const cyanRingMat = new THREE.MeshBasicMaterial({
       map: cyanRingTex,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    const cyanRingMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38), cyanRingMat);
-    cyanRingMesh.rotation.x = -Math.PI / 2;
-    cyanRingMesh.position.set(0, floorY + 0.008, 0.04);
-    scene.add(cyanRingMesh);
+    const cyanRingPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 1.18), cyanRingMat);
+    cyanRingPlane.rotation.x = -Math.PI / 2;
+    cyanRingPlane.position.set(0, floorY + 0.006, 0.02);
+    scene.add(cyanRingPlane);
 
-    // 4. CONSTRUCCIÓN 3D DE PUMA BOT V2 (FIEL A LA IMAGEN DE REFERENCIA)
+    // Toro físico delgado cian brillante para nitidez en el anillo del piso
+    const cyanHoloMat = new THREE.MeshBasicMaterial({
+      color: 0x22f0ff,
+      transparent: true,
+      opacity: 0.92,
+      toneMapped: false
+    });
+    const cyanFloorTorus = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.014, 16, 64),
+      cyanHoloMat
+    );
+    cyanFloorTorus.rotation.x = Math.PI / 2;
+    cyanFloorTorus.position.set(0, floorY + 0.01, 0.02);
+    scene.add(cyanFloorTorus);
+
+    // 4. PUMA BOT 2.0 — CONSTRUCCIÓN FIEL A LA REFERENCIA
     const robotRoot = new THREE.Group();
     scene.add(robotRoot);
 
     const pearlTex = createPearlCeramicTexture();
 
-    // Materiales PBR
-    const pearlWhiteMat = new THREE.MeshStandardMaterial({
+    const pearlWhiteMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: pearlTex,
-      roughness: 0.24,
-      metalness: 0.06
+      roughness: 0.22,
+      metalness: 0.04,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.18
     });
 
     const goldMetalMat = new THREE.MeshStandardMaterial({
-      color: 0xe3ac32,
+      color: 0xe2a829,
       roughness: 0.18,
       metalness: 0.88
     });
 
-    const obsidianHeadMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0b101b,
-      roughness: 0.12,
-      metalness: 0.25,
+    const obsidianVisorMat = new THREE.MeshPhysicalMaterial({
+      color: 0x090d16,
+      roughness: 0.09,
+      metalness: 0.22,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08
+      clearcoatRoughness: 0.06
     });
 
     const cyanGlowMat = new THREE.MeshBasicMaterial({
@@ -323,9 +344,9 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     });
 
     const cyanSoftMat = new THREE.MeshBasicMaterial({
-      color: 0x38e8ff,
+      color: 0x3be9ff,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
       toneMapped: false
     });
 
@@ -334,25 +355,24 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       toneMapped: false
     });
 
-    // --- A. GRUPO TORSO (OVOID / CAPSULE PERFIL ORGÁNICO) ---
+    // --- A. CUERPO OVALADO ROBUSTO (SIN PUNTA, SILUETA DE HUEVO SUAVE) ---
     const bodyGroup = new THREE.Group();
-    bodyGroup.position.set(0, -0.18, 0);
+    bodyGroup.position.set(0, -0.15, 0);
     robotRoot.add(bodyGroup);
 
-    // Perfil Lathe suave: base redondeada inferior → cintura ancha → hombros suaves → cuello
-    const torsoRadiusAtT = (t: number) => {
-      const angle = t * Math.PI;
-      const baseR = Math.sin(angle);
-      const fullness = 0.28 + 0.16 * Math.sin(t * Math.PI * 0.85);
-      return Math.max(0.001, baseR * fullness * (0.88 + 0.14 * t));
+    // Perfil elíptico: u en [-1, +0.80]
+    const torsoRadiusAtU = (u: number) => {
+      const clamped = Math.max(-1, Math.min(1, u));
+      return 0.43 * Math.sqrt(Math.max(0, 1 - clamped * clamped)) * (1 + 0.07 * clamped);
     };
+    const torsoYAtU = (u: number) => -0.04 + 0.43 * u;
 
     const torsoProfile: THREE.Vector2[] = [];
-    const steps = 28;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps; // 0 (abajo) -> 1 (arriba cuello)
-      const y = -0.48 + t * 0.90;
-      torsoProfile.push(new THREE.Vector2(torsoRadiusAtT(t), y));
+    const latSteps = 36;
+    for (let i = 0; i <= latSteps; i++) {
+      const t = i / latSteps;
+      const u = -1.0 + t * 1.80; // -1 (polo inferior redondeado) a +0.80 (cuello)
+      torsoProfile.push(new THREE.Vector2(Math.max(0.0005, torsoRadiusAtU(u)), torsoYAtU(u)));
     }
     const torsoGeo = new THREE.LatheGeometry(torsoProfile, 64);
     const torsoMesh = new THREE.Mesh(torsoGeo, pearlWhiteMat);
@@ -360,83 +380,80 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     torsoMesh.receiveShadow = !isMobile;
     bodyGroup.add(torsoMesh);
 
-    // Luz cian sutil en el polo inferior del torso (propulsor/levitación)
-    const bottomThrusterMesh = new THREE.Mesh(
-      new THREE.TorusGeometry(0.11, 0.012, 16, 48),
-      cyanGlowMat
+    // Base luminosa cian sutil en el polo inferior (sin aro despegado)
+    const bottomCapGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(0.115, 0.011, 16, 48),
+      cyanSoftMat
     );
-    bottomThrusterMesh.rotation.x = Math.PI / 2;
-    bottomThrusterMesh.position.set(0, -0.455, 0);
-    bodyGroup.add(bottomThrusterMesh);
+    bottomCapGlow.rotation.x = Math.PI / 2;
+    bottomCapGlow.position.set(0, -0.455, 0);
+    bodyGroup.add(bottomCapGlow);
 
-    // Anillo dorado metálico del cuello + cuello blanco superior
-    const neckCollarMesh = new THREE.Mesh(
-      new THREE.TorusGeometry(0.255, 0.028, 28, 64),
+    // Cuello y Collar Metálico Dorado Prominente (~5% de transición limpia)
+    const neckGoldRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.285, 0.038, 28, 64),
       goldMetalMat
     );
-    neckCollarMesh.rotation.x = Math.PI / 2;
-    neckCollarMesh.position.set(0, 0.365, 0);
-    neckCollarMesh.castShadow = !isMobile;
-    bodyGroup.add(neckCollarMesh);
+    neckGoldRing.rotation.x = Math.PI / 2;
+    neckGoldRing.position.set(0, 0.315, 0);
+    neckGoldRing.castShadow = !isMobile;
+    bodyGroup.add(neckGoldRing);
 
-    const upperNeckRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.252, 0.022, 24, 64),
+    const neckWhiteRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.305, 0.026, 24, 64),
       pearlWhiteMat
     );
-    upperNeckRim.rotation.x = Math.PI / 2;
-    upperNeckRim.position.set(0, 0.415, 0);
-    bodyGroup.add(upperNeckRim);
+    neckWhiteRim.rotation.x = Math.PI / 2;
+    neckWhiteRim.position.set(0, 0.358, 0);
+    bodyGroup.add(neckWhiteRim);
 
-    // --- B. HUELLA DE PUMA DORADA EN EL PECHO (3D RELIEVE METÁLICO FLUSH) ---
-    const pawY = 0.15;
-    const pawT = (pawY + 0.48) / 0.90;
-    const pawZ = torsoRadiusAtT(pawT) + 0.002;
+    // --- B. HUELLA DE PUMA DORADA 3D EN EL PECHO (CLARA Y RECONOCIBLE) ---
+    const pawU = 0.44;
+    const pawY = torsoYAtU(pawU); // ~0.15
+    const pawZ = torsoRadiusAtU(pawU) + 0.002; // ~0.398
     const pawGroup = new THREE.Group();
     pawGroup.position.set(0, pawY, pawZ);
-    pawGroup.rotation.x = -0.32; // Sigue exactamente la inclinación del pecho superior
+    pawGroup.rotation.x = -0.42; // Sigue exactamente la inclinación superior del pecho
     bodyGroup.add(pawGroup);
 
-    // Almohadilla principal de la huella
     const mainPadShape = new THREE.Shape();
-    mainPadShape.moveTo(0, -0.024);
-    mainPadShape.bezierCurveTo(-0.038, -0.032, -0.044, -0.005, -0.022, 0.016);
-    mainPadShape.bezierCurveTo(-0.008, 0.028, 0.008, 0.028, 0.022, 0.016);
-    mainPadShape.bezierCurveTo(0.044, -0.005, 0.038, -0.032, 0, -0.024);
+    mainPadShape.moveTo(0, -0.032);
+    mainPadShape.bezierCurveTo(-0.052, -0.042, -0.058, -0.006, -0.030, 0.022);
+    mainPadShape.bezierCurveTo(-0.011, 0.038, 0.011, 0.038, 0.030, 0.022);
+    mainPadShape.bezierCurveTo(0.058, -0.006, 0.052, -0.042, 0, -0.032);
 
     const mainPadGeo = new THREE.ExtrudeGeometry(mainPadShape, {
-      depth: 0.010,
+      depth: 0.012,
       bevelEnabled: true,
       bevelSegments: 3,
       steps: 1,
-      bevelSize: 0.004,
-      bevelThickness: 0.004
+      bevelSize: 0.005,
+      bevelThickness: 0.005
     });
-    const mainPadMesh = new THREE.Mesh(mainPadGeo, goldMetalMat);
-    pawGroup.add(mainPadMesh);
+    pawGroup.add(new THREE.Mesh(mainPadGeo, goldMetalMat));
 
-    // 4 deditos superiores de la huella de puma
     const toePositions = [
-      { x: -0.040, y: 0.022, rz: 0.42 },
-      { x: -0.015, y: 0.040, rz: 0.14 },
-      { x: 0.015, y: 0.040, rz: -0.14 },
-      { x: 0.040, y: 0.022, rz: -0.42 }
+      { x: -0.052, y: 0.030, rz: 0.44 },
+      { x: -0.019, y: 0.054, rz: 0.14 },
+      { x: 0.019, y: 0.054, rz: -0.14 },
+      { x: 0.052, y: 0.030, rz: -0.44 }
     ];
-    const toeGeo = new THREE.SphereGeometry(0.0115, 20, 20);
+    const toeGeo = new THREE.SphereGeometry(0.0155, 20, 20);
     toePositions.forEach((tp) => {
       const toe = new THREE.Mesh(toeGeo, goldMetalMat);
-      toe.position.set(tp.x, tp.y, 0.005);
-      toe.scale.set(0.82, 1.18, 0.55);
+      toe.position.set(tp.x, tp.y, 0.007);
+      toe.scale.set(0.84, 1.22, 0.56);
       toe.rotation.z = tp.rz;
       pawGroup.add(toe);
     });
 
-    // --- C. TIRAS LED CIAN EN COSTADOS DEL TORSO (SIGUIENDO CURVA EXACTA) ---
+    // --- C. LÍNEAS LED CIAN EN LOS COSTADOS DEL TORSO ---
     const createTorsoLightStrip = (side: -1 | 1) => {
       const pts: THREE.Vector3[] = [];
-      const stripAngle = 0.68; // ~39 grados al frente-lateral
-      for (const yVal of [0.02, -0.09, -0.20, -0.29]) {
-        const tVal = (yVal + 0.48) / 0.90;
-        const rSurf = torsoRadiusAtT(tVal) + 0.002;
+      const stripAngle = 0.64; // frontal-lateral limpio
+      for (const uVal of [0.10, -0.12, -0.34, -0.54]) {
+        const yVal = torsoYAtU(uVal);
+        const rSurf = torsoRadiusAtU(uVal) + 0.003;
         pts.push(
           new THREE.Vector3(
             side * rSurf * Math.sin(stripAngle),
@@ -446,86 +463,105 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
         );
       }
       const stripCurve = new THREE.CatmullRomCurve3(pts);
-      const stripGeo = new THREE.TubeGeometry(stripCurve, 20, 0.008, 10, false);
+      const stripGeo = new THREE.TubeGeometry(stripCurve, 22, 0.011, 12, false);
       return new THREE.Mesh(stripGeo, cyanGlowMat);
     };
     bodyGroup.add(createTorsoLightStrip(-1));
     bodyGroup.add(createTorsoLightStrip(1));
 
-    // --- D. BRAZOS ARTICULADOS TIPO ALETAS DE PINGÜINO ---
+    // --- D. BRAZOS ARTICULADOS LARGOS TIPO ALETAS DE PINGÜINO ---
     const createFlipperArm = (side: -1 | 1) => {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.295, 0.22, 0.02);
+      // Pivote anidado dentro del hombro superior del torso para conexión orgánica sin huecos
+      pivot.position.set(side * 0.315, 0.225, 0.015);
 
-      // Cuerpo orgánico de la aleta (apuntando hacia abajo desde el pivote)
+      // Geometría orgánica de aleta (cúpula en hombro y = +0.06 hasta punta redondeada y = -0.56)
       const armProfile: THREE.Vector2[] = [];
-      const aSteps = 22;
+      const aSteps = 28;
       for (let i = 0; i <= aSteps; i++) {
-        const t = i / aSteps; // 0 (punta inferior) -> 1 (hombro)
-        const y = -0.46 + t * 0.46;
-        // Forma gota redondeada: estrecha en punta, ancha a media altura
-        const r = Math.max(0.002, Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.095 + 0.018 * t);
+        const t = i / aSteps; // 0 (punta inferior) -> 1 (hombro redondeado)
+        const y = -0.56 + t * 0.63;
+        const r = Math.max(
+          0.001,
+          Math.sin(Math.pow(t, 0.65) * Math.PI) * 0.122 + Math.sin(t * Math.PI * 0.5) * 0.015
+        );
         armProfile.push(new THREE.Vector2(r, y));
       }
-      const armGeo = new THREE.LatheGeometry(armProfile, 36);
+      const armGeo = new THREE.LatheGeometry(armProfile, 40);
       const armShell = new THREE.Mesh(armGeo, pearlWhiteMat);
-      // Achatado lateralmente como aleta orgánica
-      armShell.scale.set(0.75, 1.0, 1.15);
+      armShell.scale.set(0.76, 1.0, 1.18);
       armShell.castShadow = !isMobile;
       pivot.add(armShell);
 
-      // Borde interno metálico dorado de la aleta
-      const goldTrimCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * -0.045, -0.05, 0.055),
-        new THREE.Vector3(side * -0.068, -0.22, 0.048),
-        new THREE.Vector3(side * -0.035, -0.41, 0.02)
+      // Sección interior metálica dorada gruesa y visible a lo largo de la aleta
+      const goldShellCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * -0.062, -0.05, 0.085),
+        new THREE.Vector3(side * -0.084, -0.26, 0.082),
+        new THREE.Vector3(side * -0.052, -0.48, 0.036)
       ]);
-      const goldTrim = new THREE.Mesh(
-        new THREE.TubeGeometry(goldTrimCurve, 24, 0.015, 12, false),
+      const goldMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(goldShellCurve, 24, 0.025, 14, false),
         goldMetalMat
       );
-      pivot.add(goldTrim);
+      pivot.add(goldMesh);
 
-      // Tira luminosa LED cian en el borde frontal-externo de la aleta
-      const cyanTrimCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.025, -0.09, 0.088),
-        new THREE.Vector3(side * 0.045, -0.23, 0.082),
-        new THREE.Vector3(side * 0.028, -0.37, 0.045)
+      // Tira luminosa LED cian longitudinal en el borde frontal-externo de la aleta
+      const cyanStripCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.014, -0.08, 0.125),
+        new THREE.Vector3(side * 0.022, -0.26, 0.145),
+        new THREE.Vector3(side * 0.012, -0.45, 0.095)
       ]);
-      const cyanTrim = new THREE.Mesh(
-        new THREE.TubeGeometry(cyanTrimCurve, 24, 0.0095, 10, false),
+      const cyanMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(cyanStripCurve, 24, 0.013, 12, false),
         cyanGlowMat
       );
-      pivot.add(cyanTrim);
+      pivot.add(cyanMesh);
 
       return pivot;
     };
 
     const armLeftPivot = createFlipperArm(-1);
     const armRightPivot = createFlipperArm(1);
-    armLeftPivot.rotation.z = -0.34;
-    armRightPivot.rotation.z = 0.34;
+    armLeftPivot.rotation.z = -0.42;
+    armRightPivot.rotation.z = 0.42;
     bodyGroup.add(armLeftPivot);
     bodyGroup.add(armRightPivot);
 
-    // --- E. CABEZA ESFÉRICA NEGRA BRILLANTE CON VISOR FRESNEL ---
+    // --- E. CABEZA GRANDE DE GATO/PUMA (~40% ALTURA TOTAL) CON VISOR ANCHO ---
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.65, 0.01);
+    headGroup.position.set(0, 0.69, 0.01);
     bodyGroup.add(headGroup);
 
-    const headRadius = 0.315;
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(headRadius, 64, 64),
-      obsidianHeadMat
-    );
-    headMesh.castShadow = !isMobile;
-    headGroup.add(headMesh);
+    // Radios del elipsoide ancho del visor felino
+    const rx = 0.435;
+    const ry = 0.355;
+    const rz = 0.355;
 
-    // Visor Fresnel sutil de cristal
+    // Función auxiliar para proyectar cualquier coordenada (x, y) justo sobre el visor curvo frontal
+    const visorSurfaceZ = (x: number, y: number, offset = 0.005) => {
+      const inner = Math.max(0.08, 1 - (x / rx) ** 2 - (y / ry) ** 2);
+      return rz * Math.sqrt(inner) + offset;
+    };
+
+    // Visor frontal negro piano brillante (ancho, ligeramente ovalado)
+    const headVisorGeo = new THREE.SphereGeometry(1.0, 64, 64);
+    const headVisorMesh = new THREE.Mesh(headVisorGeo, obsidianVisorMat);
+    headVisorMesh.scale.set(rx, ry, rz);
+    headVisorMesh.castShadow = !isMobile;
+    headGroup.add(headVisorMesh);
+
+    // Carcasa blanca perlada posterior que enmarca el visor negro (efecto casco felino de la referencia)
+    const headHoodGeo = new THREE.SphereGeometry(1.0, 64, 64);
+    const headHoodMesh = new THREE.Mesh(headHoodGeo, pearlWhiteMat);
+    headHoodMesh.scale.set(rx * 1.03, ry * 1.035, rz * 0.99);
+    headHoodMesh.position.set(0, 0.012, -0.042);
+    headGroup.add(headHoodMesh);
+
+    // Vidrio Fresnel sutil sobre el visor negro
     const glassUniforms = {
       color: { value: new THREE.Color(0x38e8ff) },
-      power: { value: 3.9 },
-      intensity: { value: 0.65 }
+      power: { value: 3.6 },
+      intensity: { value: 0.52 }
     };
     const glassMat = new THREE.ShaderMaterial({
       uniforms: glassUniforms,
@@ -557,92 +593,91 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    const glassMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(headRadius + 0.005, 64, 64),
-      glassMat
-    );
+    const glassMesh = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 64), glassMat);
+    glassMesh.scale.set(rx + 0.005, ry + 0.005, rz + 0.005);
     headGroup.add(glassMesh);
 
-    // --- F. OREJAS TRIANGULARES DE PUMA CON MARCO DORADO Y RETÍCULA CIAN ---
+    // --- F. OREJAS TRIANGULARES GRANDES E INTEGRADAS (BLANCO + ORO + CIRCUITOS CIAN) ---
     const createPumaEar = (side: -1 | 1) => {
       const earPivot = new THREE.Group();
-      earPivot.position.set(side * 0.21, 0.22, -0.02);
+      // Base apoyada sobre la corona exterior de la cabeza para visibilidad completa de marco dorado y circuitos
+      earPivot.position.set(side * 0.265, 0.245, 0.018);
       earPivot.rotation.z = side * -0.44;
-      earPivot.rotation.y = side * 0.16;
+      earPivot.rotation.y = side * 0.12;
 
       // Carcasa exterior blanca redondeada
       const outerShape = new THREE.Shape();
-      outerShape.moveTo(-0.115, 0);
-      outerShape.quadraticCurveTo(-0.105, 0.11, -0.025, 0.21);
-      outerShape.quadraticCurveTo(0, 0.24, 0.025, 0.21);
-      outerShape.quadraticCurveTo(0.105, 0.11, 0.115, 0);
-      outerShape.quadraticCurveTo(0, -0.02, -0.115, 0);
+      outerShape.moveTo(-0.14, -0.04);
+      outerShape.quadraticCurveTo(-0.125, 0.13, -0.028, 0.275);
+      outerShape.quadraticCurveTo(0, 0.31, 0.028, 0.275);
+      outerShape.quadraticCurveTo(0.125, 0.13, 0.14, -0.04);
+      outerShape.quadraticCurveTo(0, -0.06, -0.14, -0.04);
 
       const outerGeo = new THREE.ExtrudeGeometry(outerShape, {
-        depth: 0.04,
+        depth: 0.045,
         bevelEnabled: true,
         bevelSegments: 4,
         steps: 1,
-        bevelSize: 0.022,
-        bevelThickness: 0.022
+        bevelSize: 0.026,
+        bevelThickness: 0.026
       });
-      outerGeo.center();
+      outerGeo.translate(0, 0, -0.022);
       const outerMesh = new THREE.Mesh(outerGeo, pearlWhiteMat);
       outerMesh.castShadow = !isMobile;
       earPivot.add(outerMesh);
 
-      // Marco interno dorado
+      // Marco dorado interior grueso
       const goldFrameShape = new THREE.Shape();
-      goldFrameShape.moveTo(-0.088, -0.005);
-      goldFrameShape.quadraticCurveTo(-0.075, 0.09, -0.016, 0.175);
-      goldFrameShape.quadraticCurveTo(0, 0.195, 0.016, 0.175);
-      goldFrameShape.quadraticCurveTo(0.075, 0.09, 0.088, -0.005);
+      goldFrameShape.moveTo(-0.105, 0.0);
+      goldFrameShape.quadraticCurveTo(-0.09, 0.115, -0.018, 0.225);
+      goldFrameShape.quadraticCurveTo(0, 0.25, 0.018, 0.225);
+      goldFrameShape.quadraticCurveTo(0.09, 0.115, 0.105, 0.0);
       goldFrameShape.closePath();
 
       const goldGeo = new THREE.ExtrudeGeometry(goldFrameShape, {
-        depth: 0.018,
+        depth: 0.022,
         bevelEnabled: true,
         bevelSegments: 2,
         steps: 1,
         bevelSize: 0.008,
         bevelThickness: 0.008
       });
-      goldGeo.center();
-      const goldFrameMesh = new THREE.Mesh(goldGeo, goldMetalMat);
-      goldFrameMesh.position.set(0, -0.005, 0.022);
-      earPivot.add(goldFrameMesh);
+      const goldMesh = new THREE.Mesh(goldGeo, goldMetalMat);
+      goldMesh.position.set(0, 0, 0.028);
+      earPivot.add(goldMesh);
 
-      // Cavidad negra interior + retícula cian brillante
+      // Cavidad negra interior
       const innerShape = new THREE.Shape();
-      innerShape.moveTo(-0.070, -0.01);
-      innerShape.quadraticCurveTo(-0.058, 0.075, -0.010, 0.145);
-      innerShape.quadraticCurveTo(0, 0.16, 0.010, 0.145);
-      innerShape.quadraticCurveTo(0.058, 0.075, 0.070, -0.01);
+      innerShape.moveTo(-0.082, 0.01);
+      innerShape.quadraticCurveTo(-0.068, 0.10, -0.012, 0.19);
+      innerShape.quadraticCurveTo(0, 0.21, 0.012, 0.19);
+      innerShape.quadraticCurveTo(0.068, 0.10, 0.082, 0.01);
       innerShape.closePath();
 
-      const innerGeo = new THREE.ExtrudeGeometry(innerShape, {
-        depth: 0.012,
-        bevelEnabled: false
-      });
-      innerGeo.center();
-      const innerMesh = new THREE.Mesh(innerGeo, obsidianHeadMat);
-      innerMesh.position.set(0, -0.008, 0.032);
+      const innerGeo = new THREE.ExtrudeGeometry(innerShape, { depth: 0.012, bevelEnabled: false });
+      const innerMesh = new THREE.Mesh(innerGeo, obsidianVisorMat);
+      innerMesh.position.set(0, 0, 0.044);
       earPivot.add(innerMesh);
 
-      // Retícula triangular cian dentro de la oreja
-      const gridPoints = [
-        new THREE.Vector3(-0.05, -0.06, 0.044),
-        new THREE.Vector3(0, 0.068, 0.044),
-        new THREE.Vector3(0.05, -0.06, 0.044),
-        new THREE.Vector3(-0.05, -0.06, 0.044),
-        new THREE.Vector3(0.032, -0.005, 0.044),
-        new THREE.Vector3(-0.032, -0.005, 0.044),
-        new THREE.Vector3(0, -0.06, 0.044),
-        new THREE.Vector3(0, 0.068, 0.044)
-      ];
-      const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
-      const gridLine = new THREE.Line(gridGeo, cyanSoftMat);
-      earPivot.add(gridLine);
+      // Circuitos luminosos cian dentro de la oreja usando TubeGeometry (nítidos en cualquier pantalla!)
+      const addCircuitTube = (pts: THREE.Vector3[]) => {
+        const c = new THREE.CatmullRomCurve3(pts);
+        earPivot.add(new THREE.Mesh(new THREE.TubeGeometry(c, 12, 0.0048, 8, false), cyanGlowMat));
+      };
+      addCircuitTube([
+        new THREE.Vector3(-0.062, 0.022, 0.058),
+        new THREE.Vector3(0, 0.185, 0.058),
+        new THREE.Vector3(0.062, 0.022, 0.058),
+        new THREE.Vector3(-0.062, 0.022, 0.058)
+      ]);
+      addCircuitTube([
+        new THREE.Vector3(-0.038, 0.088, 0.058),
+        new THREE.Vector3(0.038, 0.088, 0.058)
+      ]);
+      addCircuitTube([
+        new THREE.Vector3(0, 0.022, 0.058),
+        new THREE.Vector3(0, 0.185, 0.058)
+      ]);
 
       return earPivot;
     };
@@ -652,38 +687,39 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     headGroup.add(earLeft);
     headGroup.add(earRight);
 
-    // --- G. ROSTRO DIGITAL FELINO: OJOS, NARIZ, HOCICO W, BIGOTES Y HUD ---
+    // --- G. ROSTRO DIGITAL FELINO GRANDE Y EXPRESIVO EN EL VISOR ---
     const { topPath, bottomPath } = createEyePaths();
-    const topEyeGeo = new THREE.TubeGeometry(topPath, 20, 0.0042, 8, false);
-    const bottomEyeGeo = new THREE.TubeGeometry(bottomPath, 20, 0.0042, 8, false);
-    const heartEyeGeo = new THREE.TubeGeometry(sharedHeartCurve, 64, 0.004, 8, true);
+    const topEyeGeo = new THREE.TubeGeometry(topPath, 20, 0.0068, 10, false);
+    const bottomEyeGeo = new THREE.TubeGeometry(bottomPath, 20, 0.0068, 10, false);
+    const heartEyeGeo = new THREE.TubeGeometry(sharedHeartCurve, 64, 0.0062, 10, true);
 
-    // Ojo feliz felino (arco grueso ◠)
+    // Ojo feliz grueso y curvo (◠) como en la imagen objetivo
     const happyCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.038, -0.012, -0.003),
-      new THREE.Vector3(0, 0.036, 0.003),
-      new THREE.Vector3(0.038, -0.012, -0.003)
+      new THREE.Vector3(-0.056, -0.015, -0.006),
+      new THREE.Vector3(0, 0.052, 0.005),
+      new THREE.Vector3(0.056, -0.015, -0.006)
     );
-    const happyEyeGeo = new THREE.TubeGeometry(happyCurve, 28, 0.0058, 10, false);
+    const happyEyeGeo = new THREE.TubeGeometry(happyCurve, 28, 0.0105, 12, false);
 
-    // Ojo simpático confuso/triste (arco invertido suave ︵)
+    // Ojo simpático confuso/triste (︵)
     const confusedCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.034, 0.012, -0.003),
-      new THREE.Vector3(0, -0.022, 0.003),
-      new THREE.Vector3(0.034, 0.012, -0.003)
+      new THREE.Vector3(-0.048, 0.016, -0.004),
+      new THREE.Vector3(0, -0.030, 0.004),
+      new THREE.Vector3(0.048, 0.016, -0.004)
     );
-    const confusedEyeGeo = new THREE.TubeGeometry(confusedCurve, 24, 0.005, 10, false);
+    const confusedEyeGeo = new THREE.TubeGeometry(confusedCurve, 24, 0.0085, 10, false);
 
     // Ojo concentrado (- -)
     const focusedCurve = new THREE.LineCurve3(
-      new THREE.Vector3(-0.034, 0, 0),
-      new THREE.Vector3(0.034, 0, 0)
+      new THREE.Vector3(-0.048, 0, 0),
+      new THREE.Vector3(0.048, 0, 0)
     );
-    const focusedEyeGeo = new THREE.TubeGeometry(focusedCurve, 12, 0.0055, 8, false);
+    const focusedEyeGeo = new THREE.TubeGeometry(focusedCurve, 12, 0.009, 10, false);
 
     const createFelineEye = (xPos: number, yRot: number) => {
       const eyeRoot = new THREE.Group();
-      eyeRoot.position.set(xPos, -0.005, 0.316);
+      const yPos = 0.018;
+      eyeRoot.position.set(xPos, yPos, visorSurfaceZ(xPos, yPos, 0.006));
       eyeRoot.rotation.set(0, yRot, 0);
 
       const normalGroup = new THREE.Group();
@@ -703,73 +739,79 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       confusedMesh.visible = false;
       eyeRoot.add(confusedMesh);
 
-      const focusedMesh = new THREE.Mesh(focusedCurve ? focusedEyeGeo : focusedEyeGeo, cyanGlowMat);
+      const focusedMesh = new THREE.Mesh(focusedEyeGeo, cyanGlowMat);
       focusedMesh.visible = false;
       eyeRoot.add(focusedMesh);
 
       return { eyeRoot, normalGroup, happyMesh, heartMesh, confusedMesh, focusedMesh };
     };
 
-    const eyeLeft = createFelineEye(-0.082, -0.24);
-    const eyeRight = createFelineEye(0.082, 0.24);
+    const eyeLeft = createFelineEye(-0.125, -0.26);
+    const eyeRight = createFelineEye(0.125, 0.26);
     headGroup.add(eyeLeft.eyeRoot);
     headGroup.add(eyeRight.eyeRoot);
 
-    // Nariz triangular felina + Boca "ω" + Boca "o" sorpresa
+    // Nariz triangular redondeada + Hocico felino simétrico ("ω") + "o"
+    const snoutY = -0.055;
     const snoutGroup = new THREE.Group();
-    snoutGroup.position.set(0, -0.048, 0.318);
+    snoutGroup.position.set(0, snoutY, visorSurfaceZ(0, snoutY, 0.008));
     headGroup.add(snoutGroup);
 
     const noseShape = new THREE.Shape();
-    noseShape.moveTo(-0.015, 0.010);
-    noseShape.quadraticCurveTo(0, 0.015, 0.015, 0.010);
-    noseShape.quadraticCurveTo(0.005, -0.006, 0, -0.008);
-    noseShape.quadraticCurveTo(-0.005, -0.006, -0.015, 0.010);
-    const noseGeo = new THREE.ExtrudeGeometry(noseShape, { depth: 0.004, bevelEnabled: false });
+    noseShape.moveTo(-0.022, 0.015);
+    noseShape.quadraticCurveTo(0, 0.022, 0.022, 0.015);
+    noseShape.quadraticCurveTo(0.009, -0.010, 0, -0.012);
+    noseShape.quadraticCurveTo(-0.009, -0.010, -0.022, 0.015);
+    const noseGeo = new THREE.ExtrudeGeometry(noseShape, { depth: 0.005, bevelEnabled: false });
     const noseMesh = new THREE.Mesh(noseGeo, cyanGlowMat);
-    noseMesh.position.set(0, 0.008, -0.002);
+    noseMesh.position.set(0, 0.012, 0);
     snoutGroup.add(noseMesh);
 
-    // Hocico / sonrisa "ω"
     const mouthWGroup = new THREE.Group();
     const leftMouthCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.036, -0.004, -0.005),
-      new THREE.Vector3(-0.018, -0.025, 0),
-      new THREE.Vector3(0, -0.003, 0.002)
+      new THREE.Vector3(-0.052, -0.005, -0.007),
+      new THREE.Vector3(-0.026, -0.034, 0.001),
+      new THREE.Vector3(0, -0.004, 0.003)
     );
     const rightMouthCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(0, -0.003, 0.002),
-      new THREE.Vector3(0.018, -0.025, 0),
-      new THREE.Vector3(0.036, -0.004, -0.005)
+      new THREE.Vector3(0, -0.004, 0.003),
+      new THREE.Vector3(0.026, -0.034, 0.001),
+      new THREE.Vector3(0.052, -0.005, -0.007)
     );
-    const mouthLeftGeo = new THREE.TubeGeometry(leftMouthCurve, 18, 0.0042, 8, false);
-    const mouthRightGeo = new THREE.TubeGeometry(rightMouthCurve, 18, 0.0042, 8, false);
+    const mouthLeftGeo = new THREE.TubeGeometry(leftMouthCurve, 20, 0.0068, 10, false);
+    const mouthRightGeo = new THREE.TubeGeometry(rightMouthCurve, 20, 0.0068, 10, false);
     mouthWGroup.add(new THREE.Mesh(mouthLeftGeo, cyanGlowMat));
     mouthWGroup.add(new THREE.Mesh(mouthRightGeo, cyanGlowMat));
     snoutGroup.add(mouthWGroup);
 
-    // Boquita pequeña "o" para sorpresa / curiosidad
-    const mouthOGeo = new THREE.TorusGeometry(0.013, 0.0038, 12, 24);
+    const mouthOGeo = new THREE.TorusGeometry(0.018, 0.0058, 12, 24);
     const mouthOMesh = new THREE.Mesh(mouthOGeo, cyanGlowMat);
-    mouthOMesh.position.set(0, -0.016, -0.001);
+    mouthOMesh.position.set(0, -0.022, -0.001);
     mouthOMesh.visible = false;
     snoutGroup.add(mouthOMesh);
 
-    // Bigotes luminosos cian (3 por mejilla)
+    // Bigotes luminosos cian (3 por cada lado, proyectados exactamente sobre la curvatura del visor)
     const createWhiskers = (side: -1 | 1) => {
       const wGroup = new THREE.Group();
-      wGroup.position.set(side * 0.115, -0.052, 0.285);
-      wGroup.rotation.y = side * 0.44;
+      const startX = side * 0.165;
+      const startY = -0.042;
 
       const angles = [0.22, 0.0, -0.22];
       angles.forEach((ang, idx) => {
-        const len = idx === 1 ? 0.068 : 0.056;
+        const len = idx === 1 ? 0.115 : 0.095;
+        const y0 = startY + (1 - idx) * 0.024;
+        const x0 = startX;
+        const x1 = x0 + side * (len * 0.5);
+        const y1 = y0 + Math.sin(ang) * 0.020;
+        const x2 = x0 + side * len;
+        const y2 = y0 + Math.sin(ang) * 0.042;
+
         const wCurve = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(0, idx * -0.012 + 0.012, 0),
-          new THREE.Vector3(side * (len * 0.5), idx * -0.012 + 0.012 + Math.sin(ang) * 0.015, -0.004),
-          new THREE.Vector3(side * len, idx * -0.012 + 0.012 + Math.sin(ang) * 0.032, -0.012)
+          new THREE.Vector3(x0, y0, visorSurfaceZ(x0, y0, 0.007)),
+          new THREE.Vector3(x1, y1, visorSurfaceZ(x1, y1, 0.007)),
+          new THREE.Vector3(x2, y2, visorSurfaceZ(x2, y2, 0.007))
         );
-        const wGeo = new THREE.TubeGeometry(wCurve, 12, 0.0036, 8, false);
+        const wGeo = new THREE.TubeGeometry(wCurve, 14, 0.0064, 8, false);
         wGroup.add(new THREE.Mesh(wGeo, cyanGlowMat));
       });
       return wGroup;
@@ -780,25 +822,30 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     headGroup.add(whiskersLeft);
     headGroup.add(whiskersRight);
 
-    // Pequeños indicadores HUD cian en la esquina superior izquierda del visor (como en la imagen)
+    // Detalles de interfaz digital (pequeños bloques HUD en la esquina superior izquierda del visor)
     const hudGroup = new THREE.Group();
-    hudGroup.position.set(-0.155, 0.125, 0.245);
-    hudGroup.rotation.y = -0.52;
-    hudGroup.rotation.x = -0.35;
-    const hudCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.04, -0.025, 0),
-      new THREE.Vector3(-0.035, 0.025, 0.005),
-      new THREE.Vector3(0.025, 0.035, 0)
-    );
-    const hudBarGeo = new THREE.TubeGeometry(hudCurve, 14, 0.0048, 8, false);
-    const hudBarMesh = new THREE.Mesh(hudBarGeo, cyanSoftMat);
-    hudGroup.add(hudBarMesh);
+    const hudSegGeo = new THREE.BoxGeometry(0.022, 0.010, 0.004);
+    const hudCoords = [
+      { x: -0.255, y: 0.125, rz: 1.05 },
+      { x: -0.235, y: 0.155, rz: 0.78 },
+      { x: -0.205, y: 0.180, rz: 0.45 },
+      { x: -0.172, y: 0.196, rz: 0.20 },
+      { x: -0.138, y: 0.204, rz: 0.05 }
+    ];
+    hudCoords.forEach((hc) => {
+      const seg = new THREE.Mesh(hudSegGeo, cyanSoftMat);
+      seg.position.set(hc.x, hc.y, visorSurfaceZ(hc.x, hc.y, 0.004));
+      seg.rotation.y = hc.x * 1.4;
+      seg.rotation.x = -hc.y * 1.5;
+      seg.rotation.z = hc.rz;
+      hudGroup.add(seg);
+    });
     headGroup.add(hudGroup);
 
-    // --- H. PARTÍCULAS DORADAS ORBITALES SUTILES (ESTÉTICA DE LA REFERENCIA) ---
+    // --- H. PARTÍCULAS SUTILES DE ENERGÍA Y ÓRBITA DORADA ---
     const sparkGroup = new THREE.Group();
     robotRoot.add(sparkGroup);
-    const sparkGeo = new THREE.SphereGeometry(0.012, 12, 12);
+    const sparkGeo = new THREE.SphereGeometry(0.013, 12, 12);
     const sparkGoldMat = new THREE.MeshBasicMaterial({
       color: 0xf5b82e,
       transparent: true,
@@ -820,20 +867,20 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     }
 
     const sparks: SparkItem[] = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 12; i++) {
       const mesh = new THREE.Mesh(sparkGeo, i % 3 === 0 ? sparkCyanMat : sparkGoldMat);
       sparkGroup.add(mesh);
       sparks.push({
         mesh,
-        radius: 0.58 + (i % 4) * 0.15,
-        speed: (i % 2 === 0 ? 1 : -1) * (0.65 + (i % 3) * 0.25),
-        phase: (i / 14) * Math.PI * 2,
-        heightOffset: -0.35 + (i % 5) * 0.25,
-        bobSpeed: 1.4 + (i % 4) * 0.35
+        radius: 0.68 + (i % 3) * 0.14,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.60 + (i % 3) * 0.22),
+        phase: (i / 12) * Math.PI * 2,
+        heightOffset: -0.30 + (i % 5) * 0.26,
+        bobSpeed: 1.4 + (i % 3) * 0.35
       });
     }
 
-    // 5. EVENTOS DE INTERACCIÓN Y MIRADA SUTIL
+    // 5. EVENTOS DE INTERACCIÓN
     let targetPointerX = 0;
     let targetPointerY = 0;
     let currentPointerX = 0;
@@ -900,7 +947,7 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
     };
     window.addEventListener('resize', handleResize);
 
-    // 6. BUCLE DE VIDA AUTÓNOMA Y EMOCIONES (ACTIVO DESDE EL INICIO EN /test)
+    // 6. BUCLE DE VIDA AUTÓNOMA Y EMOCIONES
     const clock = new THREE.Clock();
     const blinkCycle = 3.2;
     const blinkDuration = 0.20;
@@ -931,7 +978,6 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
         3.5 * delta
       );
 
-      // Ciclo continuo expresivo de 18 segundos con 6 emociones de PUMA BOT
       const loopT = time % 18.0;
       let emotion: BotEmotion = 'happy';
       let emotionLabel = 'Feliz y dando la bienvenida';
@@ -945,8 +991,8 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       let headRotX = 0;
       let headRotY = 0;
       let headRotZ = 0;
-      let armLRotZ = -0.34;
-      let armRRotZ = 0.34;
+      let armLRotZ = -0.42;
+      let armRRotZ = 0.42;
       let armLRotX = 0;
       let armRRotX = 0;
       let whiskerFlare = 0;
@@ -954,101 +1000,98 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       let forceBlink = false;
 
       if (loopT < 3.2) {
-        // 1. Bienvenida y saludo entusiasta
+        // 1. Bienvenida entusiasta (pose emblemática + saludo de aleta)
         emotion = 'happy';
         emotionLabel = '¡Hola! Bienvenido a PUMAKER';
         const env = Math.sin((loopT / 3.2) * Math.PI);
-        extraFloatY = Math.abs(Math.sin(loopT * 4.2)) * 0.06;
-        headRotY = Math.sin(loopT * 2.8) * 0.24 * env;
-        headRotZ = Math.sin(loopT * 2.8) * 0.09 * env;
-        headRotX = -0.05 + Math.sin(loopT * 5.6) * 0.08 * env;
-        bodyRotY = Math.sin(loopT * 2.8) * 0.10 * env;
-        // Brazo derecho se levanta y saluda!
-        armRRotZ = 0.34 + (1.45 + Math.sin(loopT * 10.5) * 0.38) * env;
-        armRRotX = -0.25 * env;
-        armLRotZ = -0.38 - Math.sin(loopT * 4.2) * 0.08 * env;
-        whiskerFlare = 0.12 * env;
-        earPerk = 0.08 * env;
+        extraFloatY = Math.abs(Math.sin(loopT * 4.0)) * 0.055;
+        headRotY = Math.sin(loopT * 2.6) * 0.20 * env;
+        headRotZ = Math.sin(loopT * 2.6) * 0.08 * env;
+        headRotX = -0.04 + Math.sin(loopT * 5.2) * 0.06 * env;
+        bodyRotY = Math.sin(loopT * 2.6) * 0.09 * env;
+        armRRotZ = 0.42 + (1.15 + Math.sin(loopT * 9.5) * 0.32) * env;
+        armRRotX = -0.20 * env;
+        armLRotZ = -0.44 - Math.sin(loopT * 4.0) * 0.06 * env;
+        whiskerFlare = 0.10 * env;
+        earPerk = 0.06 * env;
       } else if (loopT < 6.4) {
-        // 2. Curioso y observando el laboratorio (con seguimiento sutil del cursor en escritorio)
+        // 2. Curioso y observando
         const t = loopT - 3.2;
         const lookWave = Math.sin((t / 3.2) * Math.PI * 2);
         emotion = 'curious';
         emotionLabel = 'Observando con curiosidad';
-        headRotY = lookWave * 0.45 + currentPointerX * 0.25;
-        headRotZ = lookWave * 0.22;
-        headRotX = -0.08 * Math.abs(lookWave) + currentPointerY * 0.15;
-        bodyRotY = lookWave * 0.16;
-        bodyRotZ = -lookWave * 0.07;
-        armLRotZ = -0.45 - Math.max(0, lookWave) * 0.25;
-        armRRotZ = 0.45 + Math.max(0, -lookWave) * 0.25;
-        earPerk = lookWave * 0.08;
+        headRotY = lookWave * 0.42 + currentPointerX * 0.24;
+        headRotZ = lookWave * 0.20;
+        headRotX = -0.07 * Math.abs(lookWave) + currentPointerY * 0.14;
+        bodyRotY = lookWave * 0.15;
+        bodyRotZ = -lookWave * 0.06;
+        armLRotZ = -0.46 - Math.max(0, lookWave) * 0.22;
+        armRRotZ = 0.46 + Math.max(0, -lookWave) * 0.22;
+        earPerk = lookWave * 0.06;
         if ((t > 1.3 && t < 1.46) || (t > 1.56 && t < 1.70)) {
           forceBlink = true;
         }
       } else if (loopT < 9.6) {
-        // 3. ¡Emocionado! Aleteo feliz de pinguino + sacudida alegre
+        // 3. ¡Emocionado! Aleteo feliz de pingüino
         const t = loopT - 6.4;
         const env = Math.sin((t / 3.2) * Math.PI);
         emotion = 'excited';
         emotionLabel = '¡Emocionado! Aleteo feliz';
-        targetPosX = Math.sin(t * 14.0) * 0.055 * env;
-        extraFloatY = Math.abs(Math.sin(t * 9.5)) * 0.095 * env;
-        bodyRotZ = Math.sin(t * 18.0) * 0.14 * env;
-        headRotZ = -Math.sin(t * 18.0 + 0.4) * 0.18 * env;
-        headRotY = Math.sin(t * 9.0) * 0.18 * env;
-        // Aleteo simétrico rápido con ambos brazos
-        const flap = (0.55 + Math.sin(t * 17.0) * 0.48) * env;
-        armLRotZ = -0.35 - flap;
-        armRRotZ = 0.35 + flap;
-        whiskerFlare = 0.18 * env;
-        earPerk = Math.abs(Math.sin(t * 12.0)) * 0.12 * env;
+        targetPosX = Math.sin(t * 14.0) * 0.05 * env;
+        extraFloatY = Math.abs(Math.sin(t * 9.0)) * 0.085 * env;
+        bodyRotZ = Math.sin(t * 16.0) * 0.12 * env;
+        headRotZ = -Math.sin(t * 16.0 + 0.4) * 0.15 * env;
+        headRotY = Math.sin(t * 8.0) * 0.16 * env;
+        const flap = (0.48 + Math.sin(t * 15.5) * 0.42) * env;
+        armLRotZ = -0.42 - flap;
+        armRRotZ = 0.42 + flap;
+        whiskerFlare = 0.15 * env;
+        earPerk = Math.abs(Math.sin(t * 11.0)) * 0.10 * env;
       } else if (loopT < 12.6) {
-        // 4. Concentrado / Pensando nuevas ideas
+        // 4. Concentrado / Pensando
         const t = loopT - 9.6;
         const env = Math.sin((t / 3.0) * Math.PI);
         emotion = 'thinking';
         emotionLabel = 'Concentrado · Ideando proyectos';
-        headRotX = 0.12 * env;
-        headRotY = -0.20 * env;
-        headRotZ = -0.14 * env;
-        bodyRotY = -0.10 * env;
-        // Sube una aleta cerca del mentón
-        armRRotZ = 0.34 + 0.65 * env;
-        armRRotX = -0.55 * env;
+        headRotX = 0.10 * env;
+        headRotY = -0.18 * env;
+        headRotZ = -0.13 * env;
+        bodyRotY = -0.09 * env;
+        armRRotZ = 0.42 + 0.52 * env;
+        armRRotX = -0.45 * env;
       } else if (loopT < 15.6) {
-        // 5. Modo Amor & Giro 360° de celebración
+        // 5. Modo Amor & Giro 360°
         const t = loopT - 12.6;
         const u = t / 3.0;
         const smoothU = u * u * (3 - 2 * u);
         emotion = 'love';
         emotionLabel = '¡Entusiasmado por crear!';
         spinY = smoothU * Math.PI * 2;
-        extraFloatY = Math.sin(u * Math.PI) * 0.13;
-        headRotX = -0.09 * Math.sin(u * Math.PI);
-        armLRotZ = -0.34 - 0.85 * Math.sin(u * Math.PI);
-        armRRotZ = 0.34 + 0.85 * Math.sin(u * Math.PI);
-        whiskerFlare = 0.16 * Math.sin(u * Math.PI);
+        extraFloatY = Math.sin(u * Math.PI) * 0.11;
+        headRotX = -0.08 * Math.sin(u * Math.PI);
+        armLRotZ = -0.42 - 0.72 * Math.sin(u * Math.PI);
+        armRRotZ = 0.42 + 0.72 * Math.sin(u * Math.PI);
+        whiskerFlare = 0.14 * Math.sin(u * Math.PI);
       } else {
-        // 6. Confusión simpática -> Guiño alegre
+        // 6. Confusión simpática -> Guiño
         const t = loopT - 15.6;
         if (t < 1.2) {
           const env = Math.sin((t / 1.2) * Math.PI);
           emotion = 'confused';
           emotionLabel = '¿Qué vamos a fabricar hoy?';
-          headRotZ = 0.25 * env;
-          headRotY = 0.15 * env;
-          armLRotZ = -0.34 - 0.30 * env;
-          earPerk = -0.08 * env;
+          headRotZ = 0.22 * env;
+          headRotY = 0.14 * env;
+          armLRotZ = -0.42 - 0.25 * env;
+          earPerk = -0.06 * env;
         } else {
           const t2 = t - 1.2;
           const env = Math.sin((t2 / 1.2) * Math.PI);
           emotion = 'wink';
           emotionLabel = '¡Listo para crear juntos!';
-          headRotZ = -0.16 * env;
-          headRotY = -0.18 * env;
-          extraFloatY = Math.abs(Math.sin(t2 * 5.0)) * 0.045 * env;
-          armRRotZ = 0.34 + 0.55 * env;
+          headRotZ = -0.15 * env;
+          headRotY = -0.16 * env;
+          extraFloatY = Math.abs(Math.sin(t2 * 4.8)) * 0.04 * env;
+          armRRotZ = 0.42 + 0.45 * env;
         }
       }
 
@@ -1062,36 +1105,38 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
         onEmotionRef.current?.(emotionLabel);
       }
 
-      // Efectos extra al tocar / hacer click
       const tapEnv = tapBurst > 0 ? Math.sin(tapBurst * Math.PI) : 0;
-      const tapFlap = tapBurst > 0 ? Math.abs(Math.sin(tapBurst * Math.PI * 5)) * 0.65 * tapBurst : 0;
-      const tapHop = tapBurst > 0 ? Math.abs(Math.sin(tapBurst * Math.PI * 3)) * 0.09 * tapBurst : 0;
+      const tapFlap = tapBurst > 0 ? Math.abs(Math.sin(tapBurst * Math.PI * 5)) * 0.55 * tapBurst : 0;
+      const tapHop = tapBurst > 0 ? Math.abs(Math.sin(tapBurst * Math.PI * 3)) * 0.08 * tapBurst : 0;
 
-      // Flotación suave continua
-      const floatY = Math.sin(time * 2.0) * 0.042;
-      const baseElevation = isMobile ? -0.22 : 0.08;
-      const scrollOffsetY = isMobile ? -currentScrollFraction * 0.18 : -currentScrollFraction * 0.30;
+      const floatY = Math.sin(time * 2.0) * 0.038;
+      const currentBaseY = isMobile ? -0.18 : 0.08;
+      const currentFloorY = currentBaseY - 0.82;
+      const scrollOffsetY = isMobile ? -currentScrollFraction * 0.18 : -currentScrollFraction * 0.28;
 
       robotRoot.position.x = THREE.MathUtils.lerp(
         robotRoot.position.x,
-        targetPosX + (!isMobile ? currentPointerX * 0.18 : 0),
+        targetPosX + (!isMobile ? currentPointerX * 0.16 : 0),
         4.5 * delta
       );
-      robotRoot.position.y = baseElevation + floatY + extraFloatY + tapHop + scrollOffsetY;
+      robotRoot.position.y = currentBaseY + floatY + extraFloatY + tapHop + scrollOffsetY;
 
-      // Sombra y halo cian del suelo
-      shadowPlane.position.x = robotRoot.position.x;
-      cyanRingMesh.position.x = robotRoot.position.x;
-      const heightRatio = Math.max(0, robotRoot.position.y - baseElevation);
-      const haloScale = 1.0 + Math.sin(time * 3.0) * 0.05 + heightRatio * 0.3;
-      cyanRingMesh.scale.set(haloScale, haloScale, 1);
-      cyanRingMat.opacity = 0.78 + Math.sin(time * 3.2) * 0.15 + tapEnv * 0.2;
-      shadowMat.opacity = Math.max(0.24, 0.48 - heightRatio * 0.35);
+      // Halo holográfico cian y sombra en el piso
+      shadowPlane.position.set(robotRoot.position.x, currentFloorY, 0);
+      cyanRingPlane.position.set(robotRoot.position.x, currentFloorY + 0.006, 0.02);
+      cyanFloorTorus.position.set(robotRoot.position.x, currentFloorY + 0.01, 0.02);
 
-      // Cuerpo y rotación 360° limpia
+      const heightDelta = Math.max(0, robotRoot.position.y - currentBaseY);
+      const haloScale = 1.0 + Math.sin(time * 3.0) * 0.045 + heightDelta * 0.25;
+      cyanRingPlane.scale.set(haloScale, haloScale, 1);
+      cyanFloorTorus.scale.set(haloScale, haloScale, 1);
+      cyanRingMat.opacity = 0.82 + Math.sin(time * 3.2) * 0.14 + tapEnv * 0.15;
+      shadowMat.opacity = Math.max(0.24, 0.45 - heightDelta * 0.30);
+
+      // Cuerpo y giro 360° limpio
       baseBodyRotY = THREE.MathUtils.lerp(
         baseBodyRotY,
-        bodyRotY + (!isMobile ? currentPointerX * 0.18 : 0),
+        bodyRotY + (!isMobile ? currentPointerX * 0.16 : 0),
         5.5 * delta
       );
       bodyGroup.rotation.y = baseBodyRotY + spinY;
@@ -1105,20 +1150,20 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       // Cabeza y orejas
       headGroup.rotation.y = THREE.MathUtils.lerp(
         headGroup.rotation.y,
-        headRotY + (!isMobile ? currentPointerX * 0.22 : 0),
+        headRotY + (!isMobile ? currentPointerX * 0.20 : 0),
         7.5 * delta
       );
       headGroup.rotation.x = THREE.MathUtils.lerp(
         headGroup.rotation.x,
-        headRotX + (!isMobile ? currentPointerY * 0.14 : 0),
+        headRotX + (!isMobile ? currentPointerY * 0.12 : 0),
         7.5 * delta
       );
       headGroup.rotation.z = THREE.MathUtils.lerp(headGroup.rotation.z, headRotZ, 8.0 * delta);
 
-      earLeft.rotation.z = 0.44 + earPerk + tapEnv * 0.12;
-      earRight.rotation.z = -0.44 - earPerk - tapEnv * 0.12;
+      earLeft.rotation.z = 0.44 + earPerk + tapEnv * 0.10;
+      earRight.rotation.z = -0.44 - earPerk - tapEnv * 0.10;
 
-      // Brazos articulados (aletas de pingüino)
+      // Aletas de pingüino articuladas
       armLeftPivot.rotation.z = THREE.MathUtils.lerp(
         armLeftPivot.rotation.z,
         armLRotZ - tapFlap,
@@ -1132,9 +1177,9 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       armLeftPivot.rotation.x = THREE.MathUtils.lerp(armLeftPivot.rotation.x, armLRotX, 8.0 * delta);
       armRightPivot.rotation.x = THREE.MathUtils.lerp(armRightPivot.rotation.x, armRRotX, 8.0 * delta);
 
-      // Bigotes y boca según emoción
-      whiskersLeft.rotation.z = -whiskerFlare - tapEnv * 0.15;
-      whiskersRight.rotation.z = whiskerFlare + tapEnv * 0.15;
+      // Bigotes y boca
+      whiskersLeft.rotation.z = -whiskerFlare - tapEnv * 0.12;
+      whiskersRight.rotation.z = whiskerFlare + tapEnv * 0.12;
 
       const showW = emotion === 'happy' || emotion === 'excited' || emotion === 'love' || emotion === 'wink';
       const showO = emotion === 'curious' || emotion === 'confused';
@@ -1170,14 +1215,14 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       } else if (emotion === 'happy' || emotion === 'excited') {
         setEyeVisibility(eyeLeft, 'happy');
         setEyeVisibility(eyeRight, 'happy');
-        const pulse = emotion === 'excited' ? 1.06 + Math.sin(time * 10.0) * 0.07 : 1.03;
+        const pulse = emotion === 'excited' ? 1.05 + Math.sin(time * 10.0) * 0.06 : 1.02;
         eyeLeft.eyeRoot.scale.set(pulse, pulse, 1);
         eyeRight.eyeRoot.scale.set(pulse, pulse, 1);
       } else if (emotion === 'wink') {
         setEyeVisibility(eyeLeft, 'normal');
         setEyeVisibility(eyeRight, 'happy');
         eyeLeft.eyeRoot.scale.set(1, 1, 1);
-        eyeRight.eyeRoot.scale.set(1.08, 1.08, 1);
+        eyeRight.eyeRoot.scale.set(1.06, 1.06, 1);
       } else if (emotion === 'confused') {
         setEyeVisibility(eyeLeft, 'confused');
         setEyeVisibility(eyeRight, 'confused');
@@ -1195,10 +1240,13 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
         eyeRight.eyeRoot.scale.set(1, eyeScaleY, 1);
       }
 
-      // HUD corner telemetry pulse
-      hudBarMesh.scale.setScalar(0.95 + Math.sin(time * 4.0) * 0.08);
+      // Pulso sutil de interfaz HUD en esquina del visor
+      hudGroup.children.forEach((seg, idx) => {
+        const pulse = 0.85 + Math.sin(time * 4.5 + idx * 0.5) * 0.18;
+        seg.scale.setScalar(pulse);
+      });
 
-      // Partículas orbitales doradas y cian
+      // Partículas de energía sutiles
       for (let i = 0; i < sparks.length; i++) {
         const sp = sparks[i];
         const ang = sp.phase + time * sp.speed;
@@ -1207,15 +1255,17 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
           sp.heightOffset + Math.sin(time * sp.bobSpeed + sp.phase) * 0.14,
           Math.sin(ang) * (sp.radius * 0.55)
         );
-        const sScale = 0.72 + Math.sin(time * 4.5 + sp.phase) * 0.32 + tapEnv * 0.4;
+        const sScale = 0.72 + Math.sin(time * 4.5 + sp.phase) * 0.30 + tapEnv * 0.35;
         sp.mesh.scale.setScalar(Math.max(0.15, sScale));
       }
 
-      // Cámara suave con scroll
       if (!isMobile) {
-        camera.position.y = 0.16 - currentScrollFraction * 0.20;
-        camera.position.z = 5.15 + currentScrollFraction * 0.30;
-        camera.lookAt(robotRoot.position.x * 0.12, 0.04 + scrollOffsetY * 0.2, 0);
+        camera.position.y = 0.14 - currentScrollFraction * 0.18;
+        camera.position.z = 5.15 + currentScrollFraction * 0.28;
+        camera.lookAt(robotRoot.position.x * 0.12, 0.06 + scrollOffsetY * 0.2, 0);
+      } else {
+        camera.position.set(0, 0.10, 5.55);
+        camera.lookAt(0, 0.04, 0);
       }
 
       renderer.render(scene, camera);
@@ -1246,10 +1296,12 @@ export const PumaBotV2Canvas: React.FC<PumaBotV2CanvasProps> = ({ onEmotionChang
       mainPadGeo.dispose();
       toeGeo.dispose();
       torsoGeo.dispose();
+      headVisorGeo.dispose();
+      headHoodGeo.dispose();
       mouthLeftGeo.dispose();
       mouthRightGeo.dispose();
       mouthOGeo.dispose();
-      hudBarGeo.dispose();
+      hudSegGeo.dispose();
       sparkGeo.dispose();
       renderer.dispose();
 
